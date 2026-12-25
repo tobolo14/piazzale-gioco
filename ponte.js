@@ -35,7 +35,7 @@ function apri(){if(ws&&ws.readyState<2)return;giunto=false;let w;try{w=ws=new We
   w.onclose=()=>{if(w===ws){ws=null;giunto=false;avvisa();riprova()}};w.onerror=()=>{}}
 let tR=0;const riprova=()=>{clearTimeout(tR);tR=setTimeout(apri,Math.min(15e3,800*2**prv++))};
 const nuovo=id=>{let g=G.get(id);if(!g){g={id,pres:{},vis:ora(),prova:0,pros:0,vic:[],q:0};G.set(id,g);cambia()}return g};
-const chiudi=g=>{const p=g.pc;g.pc=g.v=g.r=null;if(p)try{p.close()}catch(e){}};
+const chiudi=g=>{const p=g.pc;g.pc=g.v=g.r=g.tx=g.flu=null;g.inv=null;if(p)try{p.close()}catch(e){}};
 const via=id=>{const g=G.get(id);if(g){chiudi(g);G.delete(id);cambia()}};
 const valido=id=>typeof id=='string'&&/^[a-z0-9]{12}$/.test(id)&&id!==io;
 function sento(m){if(!m||!valido(m.da)||m.a&&m.a!==io)return;if(m.t=='via')return via(m.da);if(!G.has(m.da)&&G.size>15)return;const g=nuovo(m.da);g.vis=ora();
@@ -51,10 +51,10 @@ function canale(g,d){const v=d.label=='v';g[v?'v':'r']=d;d.onopen=()=>{if(aperto
     if(m.per===io&&valido(m.di)){const h=nuovo(m.di);h.vis=ora();if(!aperto(h))prendi(h,m.f)}else if(m.per){const h=G.get(m.per);if(h&&aperto(h))spedisci(h,JSON.stringify({per:m.per,di:g.id,f:m.f}),!m.f||!m.f.g)}}}
 function spedisci(g,s,sicuro){const d=sicuro?g.r:g.v;if(!d||d.readyState!='open'||!sicuro&&d.bufferedAmount>24e3)return;try{d.send(s)}catch(e){}}
 const pronto=pc=>new Promise(r=>{if(pc.iceGatheringState=='complete')return r();const t=setTimeout(r,1800);pc.addEventListener('icegatheringstatechange',()=>{if(pc.iceGatheringState=='complete'){clearTimeout(t);r()}})});
-function crea(g){chiudi(g);const pc=g.pc=new RTCPeerConnection(ICE);pc.onconnectionstatechange=()=>{if(g.pc===pc&&(pc.connectionState=='failed'||pc.connectionState=='closed')){chiudi(g);g.pros=ora()+2500;vicini();avvisa()}};return pc}
+function crea(g){chiudi(g);const pc=g.pc=new RTCPeerConnection(ICE);pc.ontrack=e=>{if(g.pc===pc&&e.track.kind=='audio')g.flu=new MediaStream([e.track])};pc.onconnectionstatechange=()=>{if(g.pc===pc&&(pc.connectionState=='failed'||pc.connectionState=='closed')){chiudi(g);g.pros=ora()+2500;vicini();avvisa()}};return pc}
 /* chiama chi ha l'etichetta più bassa */
-async function chiama(g){g.pros=ora()+Math.min(60e3,9e3*1.6**g.prova++);g.n=(g.q=g.q+1)+Math.random();const n=g.n;try{const pc=crea(g);canale(g,pc.createDataChannel('v',{ordered:true,maxRetransmits:0}));canale(g,pc.createDataChannel('r'));await pc.setLocalDescription(await pc.createOffer());await pronto(pc);if(g.pc===pc)grida({t:'o',a:g.id,n,s:pc.localDescription.sdp})}catch(e){errE=e;chiudi(g)}}
-async function rispondi(g,m){try{const pc=crea(g);pc.ondatachannel=e=>canale(g,e.channel);await pc.setRemoteDescription({type:'offer',sdp:String(m.s)});await pc.setLocalDescription(await pc.createAnswer());await pronto(pc);if(g.pc===pc)grida({t:'r',a:g.id,n:m.n,s:pc.localDescription.sdp})}catch(e){errE=e;chiudi(g)}}
+async function chiama(g){g.pros=ora()+Math.min(60e3,9e3*1.6**g.prova++);g.n=(g.q=g.q+1)+Math.random();const n=g.n;try{const pc=crea(g);canale(g,pc.createDataChannel('v',{ordered:true,maxRetransmits:0}));canale(g,pc.createDataChannel('r'));try{g.tx=pc.addTransceiver('audio',{direction:'sendrecv'})}catch(e){}await pc.setLocalDescription(await pc.createOffer());await pronto(pc);if(g.pc===pc)grida({t:'o',a:g.id,n,s:pc.localDescription.sdp})}catch(e){errE=e;chiudi(g)}}
+async function rispondi(g,m){try{const pc=crea(g);pc.ondatachannel=e=>canale(g,e.channel);await pc.setRemoteDescription({type:'offer',sdp:String(m.s)});try{const t=pc.getTransceivers().find(t=>t.receiver.track.kind=='audio');if(t){t.direction='sendrecv';g.tx=t}}catch(e){}await pc.setLocalDescription(await pc.createAnswer());await pronto(pc);if(g.pc===pc)grida({t:'r',a:g.id,n:m.n,s:pc.localDescription.sdp})}catch(e){errE=e;chiudi(g)}}
 const vicini=()=>{const s=JSON.stringify({vic:[...G.values()].filter(aperto).map(g=>g.id)});for(const g of G.values())if(aperto(g))spedisci(g,s,1)};
 const ponteDi=g=>[...G.values()].filter(c=>aperto(c)&&c.vic.includes(g.id)).sort((a,b)=>a.id<b.id?-1:1)[0];
 /* tutta la mia presenza a uno solo, quando arriva o torna */
@@ -70,5 +70,7 @@ setInterval(()=>{const t=ora();if(!stanza)return;if(!ws&&!tR)apri();if(giunto&&t
 const saluta=()=>{const s=JSON.stringify({t:'via'});for(const g of G.values())spedisci(g,s,1);grida({t:'via'})};addEventListener('pagehide',saluta);
 const torna=()=>{if(!stanza||document.hidden)return;prv=0;if(!ws)apri();else if(giunto)grida({t:'ciao'})};addEventListener('online',torna);document.addEventListener('visibilitychange',torna);addEventListener('pageshow',torna);
 const room={peers:()=>[{peer:io,sameTab:true,kind:'human',presence:pres},...[...G.values()].map(g=>({peer:g.id,sameTab:false,kind:'human',presence:g.pres}))],presence,connected:collegato,onConnection:f=>{cbC.push(f);f(collegato())},onPeers:f=>{cbP.push(f)}};
+/* --- voce: il posto per l'audio c'è già in ogni collegamento diretto, il microfono si attacca e si stacca senza rifarlo --- */
+let mic=null;window.VOCE_P={microfono:t=>{mic=t},diretto:id=>{const g=G.get(id);return!!g&&aperto(g)&&!!g.tx},flusso:id=>{const g=G.get(id);return g&&aperto(g)?g.flu:null},manda:(id,si)=>{const g=G.get(id);if(!g||!g.tx||!aperto(g))return;const t=si?mic:null;if(g.inv===t)return;g.inv=t;const x=g.tx;x.sender.replaceTrack(t).catch(()=>{if(g.tx===x)g.inv=undefined})}};
 window.PONTE_D={io,G,aperto,ponteDi,stato:()=>[giunto,[...G.values()].map(g=>g.id.slice(0,3)+(aperto(g)?' diretto':ponteDi(g)?' tramite':' canale'))]};
 window.claude={use:async n=>{if(n=='user'||n=='permissions')return null;await dentro;if(n=='db')return db;if(n=='room'){if(!ws)apri();return room}return null}}})();
