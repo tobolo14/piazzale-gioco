@@ -525,7 +525,7 @@ function stepParts(d){for(let i=parts.length;i--;){const p=parts[i];p.t-=d;if(p.
 const CAM={e:[0,5,10],t:[0,0,0],fov:1.1,VP:null};
 function render(time,focus){
   if(rifai){const f=rifai==2;rifai=0;if(f||!RT||Math.max(2,Math.round(innerWidth*scale))!==W||Math.max(2,Math.round(innerHeight*scale))!==HH)resize()}
-  const asp=W/HH,V=look(CAM.e,CAM.t),P=persp(CAM.fov,asp,CAM.n||.12,700),VP=CAM.VP=mul(P,V);
+  const asp=W/HH,V=CAM.r?mul(trs(0,0,0,0,0,CAM.r),look(CAM.e,CAM.t)):look(CAM.e,CAM.t),P=persp(CAM.fov,asp,CAM.n||.12,700),VP=CAM.VP=mul(P,V);
   for(const m of models)m.upload();
   /* ombre: riquadro che segue il giocatore, agganciato ai texel */
   const R=33,L=look([SUN[0]*70,SUN[1]*70,SUN[2]*70],[0,0,0]),st=2*R/SHN;let lx=L[0]*focus[0]+L[8]*focus[1],ly=L[1]*focus[0]+L[9]*focus[1];lx=Math.round(lx/st)*st;ly=Math.round(ly/st)*st;
@@ -4480,7 +4480,7 @@ let docCz=0;function camDoc(d,vert){const x=att.p[1]+SX,z=att.p[2]+SZ,W=vert?1:2
 /* ===== MOVIMENTO DEL TELEFONO: tutto spento finché uno non lo accende (sv.moto, resta sul telefono, non segue l'utente) =====
    Si usa 'deviceorientation' per l'inclinazione (stessi segni su iPhone e Android) e 'devicemotion' solo per lo scossone.
    moV è la direzione "in alto" vista dallo schermo: [destra, su, verso di te]. Su iPhone il permesso va chiesto dentro un tocco. */
-sv.moto={eq:0,vol:0,sen:1,...(sv.moto&&typeof sv.moto=='object'?sv.moto:{})};
+sv.moto={eq:0,vol:0,sen:1,dr:1,...(sv.moto&&typeof sv.moto=='object'?sv.moto:{})};
 const moC=!!window.DeviceOrientationEvent&&(navigator.maxTouchPoints>0||'ontouchstart'in window);
 let moS='no',moV=null,moT0=-1e9,moSc=0,moSh=[0,0,0],moH=0,moN=0,moP=0;
 const moVivo=()=>moS=='si'&&performance.now()-moT0<1200,moVuole=()=>!!(sv.moto.eq||sv.moto.vol),eqOn=()=>!!sv.moto.eq&&moVivo(),volOn=()=>!!sv.moto.vol&&moS=='si';
@@ -4499,8 +4499,8 @@ const moMsg=()=>({negato:'Hai detto no al permesso. Per ripensarci chiudi questa
 const moRoll=()=>moV?Math.asin(clamp(-moV[0],-1,1)):0,moBecco=()=>moV?Math.atan2(moV[1],moV[2]):0;
 /* --- finestra --- */
 function apriMoto(torna){run=false;const si=(k,t,d)=>`<button data-a="t" data-n="${k}" aria-pressed="${!!sv.moto[k]}">${t}: ${sv.moto[k]?'sì':'no'}<small>${d}</small></button>`;
-  finestra(`<h2>Movimento del telefono</h2><p>Il telefono fa parte del gioco. Se non lo accendi, giochi come sempre.</p><div class="mot">${si('eq','Carico in equilibrio','Col muletto carico, in curva inclinati verso l’interno: il carico sta su meglio')}${si('vol','Volante in gara','Giri il telefono come un volante, solo in orizzontale. Gas a destra, freno a sinistra')}</div><div id="moli" class="moli"><i></i></div><label class="vol"><span>Sensibilità <b id="mose"></b></span><input id="mosl" type="range" min="50" max="170" step="10" value="${Math.round(sv.moto.sen*100)}" aria-label="Sensibilità"></label><button data-a="z">Questa è la mia posizione dritta</button><p id="mom" role="status">${moMsg()}</p><button class="gr" data-a="ok">Fatto</button>`,
-   {t:async k=>{const v=sv.moto[k]?0:1;if(v&&moS!='si'){$('mom').textContent='Il telefono ti chiede il permesso...';if(!await moChiedi()){if($('mom'))$('mom').textContent=moMsg();return}}sv.moto[k]=v;salva();if($('moli'))apriMoto(torna)},z:()=>{if(!moVivo())return $('mom').textContent='Prima accendi una delle due voci.';sv.moto.z0=moRoll();salva();$('mom').textContent='Fatto: da qui si parte.'},ok:torna});
+  finestra(`<h2>Movimento del telefono</h2><p>Il telefono fa parte del gioco. Se non lo accendi, giochi come sempre.</p><div class="mot">${si('eq','Carico in equilibrio','Col muletto carico, in curva inclinati verso l’interno: il carico sta su meglio')}${si('vol','Volante in gara','Giri il telefono come un volante, solo in orizzontale. Gas a destra, freno a sinistra')}${sv.moto.vol?si('dr','Visuale sempre dritta','In gara l’immagine resta in piano mentre giri il telefono'):''}</div><div id="moli" class="moli"><i></i></div><label class="vol"><span>Sensibilità <b id="mose"></b></span><input id="mosl" type="range" min="50" max="170" step="10" value="${Math.round(sv.moto.sen*100)}" aria-label="Sensibilità"></label><button data-a="z">Questa è la mia posizione dritta</button><p id="mom" role="status">${moMsg()}</p><button class="gr" data-a="ok">Fatto</button>`,
+   {t:async k=>{const v=sv.moto[k]?0:1;if(v&&moS!='si'&&k!='dr'){$('mom').textContent='Il telefono ti chiede il permesso...';if(!await moChiedi()){if($('mom'))$('mom').textContent=moMsg();return}}sv.moto[k]=v;salva();if($('moli'))apriMoto(torna)},z:()=>{if(!moVivo())return $('mom').textContent='Prima accendi una delle due voci.';sv.moto.z0=moRoll();salva();$('mom').textContent='Fatto: da qui si parte.'},ok:torna});
   const s=$('mosl'),f=()=>{sv.moto.sen=s.value/100;testo($('mose'),s.value+'%');salva()};s.oninput=f;f()}
 const moIncl=()=>clamp(moRoll()-(sv.moto.z0||0),-1.4,1.4);
 /* --- carico in equilibrio ---
@@ -4509,6 +4509,10 @@ let eqU=0;
 function eqSpinta(g,lat){if(!eqOn()||gv){mu.ri=0;eqU=0;return 0}const a=moIncl(),z=.07,t=Math.abs(a)<z?0:(a-Math.sign(a)*z);eqU=clamp(t/.5*sv.moto.sen,-1,1);const u=eqU*g*.75;/* chi si inclina dalla parte giusta ma troppo non viene punito quasi per niente */return u*lat<0&&Math.abs(u)>Math.abs(lat)?-lat+(u+lat)*.3:u}
 /* --- volante in gara --- */
 let vlG=0,vlT=0;const vert_=()=>innerHeight>innerWidth;
+/* di quanto è girato davvero lo schermo, come un volante. Col telefono quasi sdraiato l'angolo non si legge più bene e si passa piano all'inclinazione */
+const moGiro=()=>{if(!moV)return 0;const n=Math.hypot(moV[0],moV[1]),k=scal(.28,.5,n);return Math.atan2(-moV[0],Math.max(moV[1],1e-3))*k+moRoll()*(1-k)-(sv.moto.z0||0)};
+/* l'immagine gira al contrario del telefono: l'orizzonte resta fermo davanti agli occhi */
+let vlR=0;function camDritta(d){const v=vlMod()&&run&&sv.moto.dr!==0?clamp(moGiro(),-1.3,1.3):0;vlR=vlMod()?v:vlR*Math.exp(-d*9);if(Math.abs(vlR)<.002)vlR=0;CAM.r=vlR}
 function moVolante(){const a=moIncl(),z=.035,t=Math.abs(a)<z?0:a-Math.sign(a)*z;return clamp(t/(.50/sv.moto.sen),-1,1)}
 function passoGaraV(d){if(!volOn()||gara.st=='fine')return passoGara(d);
   /* in verticale il volante non vale: da soli si aspetta, in rete la gara non può fermarsi e intanto si guida con la levetta */
@@ -5072,7 +5076,7 @@ function giro(t){requestAnimationFrame(giro);const dt=Math.min((t-last)/1000||0,
 function fotogramma(dt,t){motoUI(dt);tazPasso(dt);tazUI();snaPasso(dt);cappelloG();giornata(dt);carriera(dt);if(run)abRete();scaldaCorpi(dt>.03?2:5);potPasso(dt);spoPasso(dt);luce(dt);quizPasso(dt);vociPasso(dt);document.body.classList.toggle('nd',inNd());pad(dt);pcPasso(dt);tasti();gabbiani(dt);animali(dt);if(mini&&mini.t=='pila')for(let i=0;i<2&&mini;i++)passoPila(dt/2);if(run){const n=Math.max(1,Math.ceil(dt/.0205));for(let i=0;i<n&&run;i++)passo(dt/n)}reteMondo(dt);gruppo(dt);musica();
   if(telA){if(!run&&$('fin').hidden)chiudiTel();else{disegnaTel(dt);sincronizza(t,dt);if(mg&&ac)mg.gain.setTargetAtTime(0,ac.currentTime,.1);return}}
   const v=VE[cur];if(tuA_)tunCam(dt);else if(scelta){const vt=innerHeight>innerWidth;CAM.e=[0,2.05,vt?-11:-9];CAM.t=[0,vt?.3:.75,-5];CAM.fov=vt?1.08:.8}else if(run||ob&&$('fin').className!='tit')camera(dt);else{const a=t*.00005+2.6;CAM.e=[Math.sin(a)*24+2,13,Math.cos(a)*24-6];CAM.t=[2,1,-6];CAM.fov=innerHeight>innerWidth?1.1:.8}
-  disegna();const e=CAM.e,tt=CAM.t,l=Math.hypot(tt[0]-e[0],tt[2]-e[2])||1;render(t/1000,[e[0]+(tt[0]-e[0])/l*16,e[2]+(tt[2]-e[2])/l*16]);interfaccia();sincronizza(t,dt);
+  camDritta(dt);disegna();const e=CAM.e,tt=CAM.t,l=Math.hypot(tt[0]-e[0],tt[2]-e[2])||1;render(t/1000,[e[0]+(tt[0]-e[0])/l*16,e[2]+(tt[2]-e[2])/l*16]);interfaccia();sincronizza(t,dt);
   if(mg&&ac){const q=run&&sv.audio&&cur<3?.05+Math.min(.05,Math.abs(v.v)*.01)+(H.su||H.gsu?.02:0):0;mg.gain.setTargetAtTime(q,ac.currentTime,.1);const f=(cur==1?38:52)+Math.abs(v.v)*7+(Math.abs(ra.vt)+Math.abs(ra.vs))*(cur==1?4:0)+(H.su||H.gsu?9:0);mot.frequency.setTargetAtTime(f,ac.currentTime,.08);mot.b.frequency.setTargetAtTime(f/2,ac.currentTime,.08)}
   if(run&&dt>0){fps+=dt;if(++nf==50){const m=fps/50;if(T>3)lento(m);fps=nf=0}}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&run&&!mini)pausa()});
