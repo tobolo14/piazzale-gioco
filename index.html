@@ -930,7 +930,7 @@ cosa('Big bag piegati','pieg',8.25,54.15,0,180,.6,.6,b=>{ped(0,0,0,.05,0xb58a55,
     for(const z of[37.9,41])b.in(trs(-34.6,0,z,0,-1.5708),b=>{b.box(1.35,1,1.15,{y:1.05,z:1.3,c:0xeef0ee,ro:.35,r:.1});b.box(1.45,1.15,2.1,{y:1.3,z:-.55,c:0xe6e8e4,ro:.5,r:.03});b.box(1.5,.1,2.15,{y:1.9,z:-.55,c:0xf4f5f2,r:.02});b.box(1.3,.2,.05,{y:.68,z:-1.62,c:0x1b1d20,r:0});for(const s of[-1,1]){b.box(.22,.12,.04,{x:s*.55,y:.85,z:-1.63,c:0xc8281e,r:0});for(const q of[-.95,1.2])b.cyl(.27,.18,{ax:'x',x:s*.6,y:.27,z:q,c:0x17181a,n:12})}});
     for(let i=0;i<4;i++){b.box(1,.95,1,{x:-33.5-(i%2)*1.15,y:.62,z:33.4+(i>>1)*1.15,ry:i*.1,c:0xe9e7df,k:K.FABRIC,r:.2});b.box(1.1,.13,1.1,{x:-33.5-(i%2)*1.15,y:.07,z:33.4+(i>>1)*1.15,c:0xa98050,k:K.WOOD,r:0})}b.cyl(.4,.03,{ax:'x',x:-32.42,y:1.55,z:36,c:0x1557b8,n:22});
     /* casetta bianca a due falde */
-    b.box(6.4,2.9,9.6,{x:-37.4,y:1.45,z:49.4,c:0xeeefec,k:K.MATTE,ro:.6,r:0});for(const s of[-1,1])b.box(7.2,.12,5.35,{x:-37.4,y:3.33,z:49.4+s*2.6,rx:s*.2,c:0xa9784a,k:K.CORR,r:0});b.box(6.4,.85,4.6,{x:-37.4,y:3,z:49.4,c:0xeeefec,k:K.MATTE,r:0});for(const s of[-.5,.5])b.box(.06,2.1,.05,{x:-34.16,y:1.05,z:48.6+s,c:0xb9bcba,r:0});for(const z of[46.6,51]){b.box(.05,1.05,1.2,{x:-34.17,y:1.7,z,c:0x27333c,ro:.1,r:0});for(let i=0;i<8;i++)b.box(.03,1.2,.02,{x:-34.1,y:1.7,z:z-.56+i*.16,c:0xe6e8e6,r:0})}b.box(.35,.6,.85,{x:-34,y:.5,z:45.2,c:0xe4e6e4,r:.03});b.cyl(.35,.45,{r2:.42,x:-33.5,y:.25,z:52.8,c:0xbfa98a,k:K.MATTE,n:14});
+    b.box(6.4,2.9,9.6,{x:-37.4,y:1.45,z:49.4,c:0xeeefec,k:K.MATTE,ro:.6,r:0});for(const s of[-1,1])b.box(7.2,.12,5.35,{x:-37.4,y:3.33,z:49.4+s*2.6,rx:s*.2,c:0xa9784a,k:K.CORR,r:0});b.box(6.4,.85,4.6,{x:-37.4,y:3,z:49.4,c:0xeeefec,k:K.MATTE,r:0});/* ufficio della sicurezza (sicura.js, RSU): porta aperta, tettuccio e cartello azzurro del casco */b.box(.05,2.12,.94,{x:-34.165,y:1.06,z:48.6,c:0x23282c,ro:.9,r:0});b.box(.03,.9,.4,{x:-34.13,y:1.5,z:48.72,c:0xd9c894,k:K.GLOW,em:.35,r:0});for(const s of[-.5,.5])b.box(.12,2.16,.07,{x:-34.12,y:1.08,z:48.6+s,c:0x2f6f8f,r:0});b.box(.12,.08,1.07,{x:-34.12,y:2.16,z:48.6,c:0x2f6f8f,r:0});b.box(.86,2.06,.05,{x:-33.72,y:1.04,z:48.04,c:0xe9ebe8,ro:.45,r:.01});b.box(.9,.06,1.5,{x:-33.75,y:2.42,z:48.6,rz:-.1,c:0x2f6f8f,ro:.5,r:.01});b.cyl(.27,.03,{ax:'x',x:-34.13,y:1.75,z:49.75,c:0x1557b8,ro:.4,n:28});b.ball(.13,{x:-34.115,y:1.77,z:49.75,sx:.12,sy:.85,c:0xffffff,n:16});b.box(.02,.12,.34,{x:-34.11,y:1.69,z:49.75,c:0x1557b8,r:0});b.box(.025,.035,.33,{x:-34.108,y:1.755,z:49.75,c:0xffffff,r:.01});for(const z of[46.6,51]){b.box(.05,1.05,1.2,{x:-34.17,y:1.7,z,c:0x27333c,ro:.1,r:0});for(let i=0;i<8;i++)b.box(.03,1.2,.02,{x:-34.1,y:1.7,z:z-.56+i*.16,c:0xe6e8e6,r:0})}b.box(.35,.6,.85,{x:-34,y:.5,z:45.2,c:0xe4e6e4,r:.03});b.cyl(.35,.45,{r2:.42,x:-33.5,y:.25,z:52.8,c:0xbfa98a,k:K.MATTE,n:14});
     const auto=(x,z,a,c,furg)=>cosa(furg?'Furgoncino':'Macchina di un collega','auto'+(furg?1:0),x,z,a,furg?1300:1050,.8,1.85,b=>{b.box(1.62,.66,3.6,{y:.66,c,ro:.25,r:.14});b.box(1.5,furg?1:.62,furg?2.9:2.2,{y:furg?1.35:1.22,z:furg?-.3:-.35,c:furg?c:0x141b21,ro:furg?.28:.08,r:.14});if(furg){VT(b,0,1.45,1.16,1.3,.5,.05,{rx:-.35});b.box(.9,.12,.03,{x:.1,y:1.4,z:-1.78,rz:.6,c:0xffffff,r:0});b.box(.5,.1,.03,{x:-.3,y:1.1,z:-1.78,rz:-.5,c:0xffffff,r:0})}else b.box(1.45,.08,2,{y:1.55,z:-.35,c,ro:.25,r:.04});for(const s of[-1,1]){b.box(.28,.14,.04,{x:s*.58,y:.82,z:1.8,c:0xfff6dc,k:K.GLOW,em:.5});b.box(.12,.3,.04,{x:s*.7,y:.95,z:-1.8,c:0xb01c18,r:0});for(const q of[-1.15,1.18])b.cyl(.31,.2,{ax:'x',x:s*.72,y:.31,z:q,c:0x17181a,n:14})}},{H:furg?1.85:1.58,cy:.5,re:.2});
     auto(-32.3,47.2,3,0xf2f3f1);
     /* cisterne in sosta, serbatoi verde acqua, silos */
@@ -4545,7 +4545,7 @@ function lqFine(st){const q=lq;if(!q||q.st)return;q.st=st;q.fT=6;q.h=0;H.sq=0;co
 function lqPasso(d){if(!inTurno){lq=null;return}
   /* di chi è il lavoro in corso */
   for(const[k,a]of paG()){const m=a.mq;if(!m||!m.own||m.st&&!lq)continue;if(!lq&&m.id!==lqU||lq&&lq.own&&!lq.st&&!m.st&&m.id!==lq.id&&k<ioP){lq={...m,own:0,by:k,h:0,g:0,n:lqNum()};lqAvviso();break}}
-  if(!lq){if(capofila&&run&&!prol()&&!oltre()&&tempo>300&&!(pa&&!pa.st)&&!rs&&lqNum()>1&&!inGara()&&(lqT-=d)<0){lqT=60;const n=lqNum(),l=LQ.map((q,i)=>i).filter(i=>LQ[i].n<=n&&i!==lqPasso.u),t=pick(n>2?[...l,...l.filter(i=>LQ[i].n>2)]:l);if(t!=null&&lqAvvia(t)){lqPasso.u=t;lqT=260+Math.random()*120}}return}
+  if(!lq){if(capofila&&run&&!prol()&&!oltre()&&tempo>300&&!(pa&&!pa.st)&&!(rs&&rs.g<2)&&lqNum()>1&&!inGara()&&(lqT-=d)<0){lqT=60;const n=lqNum(),l=LQ.map((q,i)=>i).filter(i=>LQ[i].n<=n&&i!==lqPasso.u),t=pick(n>2?[...l,...l.filter(i=>LQ[i].n>2)]:l);if(t!=null&&lqAvvia(t)){lqPasso.u=t;lqT=260+Math.random()*120}}return}
   if(lq.st){if((lq.fT-=d)<0){lq=null;lqP=null;lqT=Math.max(lqT,120)}return}
   if(!lq.own){const a=altri.get(lq.by),m=a&&a.mq;if(!m||m.id!==lq.id){if((lq.per=(lq.per||0)+d)>8){lq=null;lqP=null;say('Lavoro di squadra annullato: chi lo guidava è uscito',4)}return}lq.per=0;const pt=lq.t==0?lqTank():Math.floor(lq.p*3+1e-6);Object.assign(lq,{p:m.p,s:m.s,e:m.e,x:m.x});if(lq.t==1&&lq.e<4)lq.L=0;if((lq.t==0||lq.t==2)&&m.p<1&&(lq.t==0?lqTank():Math.floor(lq.p*3+1e-6))>pt)suono('soldi');if(m.st)return lqFine(m.st)}
   else if(run||insieme())lqChi(d);
@@ -4632,12 +4632,18 @@ let rs=null,rsT=170,rsC=0,rsU=-1,rsUl=0,rsIo={id:0,st:0,dpi:0},rsPend=null,rsGu=
 const rsQui=()=>inTurno&&!gpz&&!prol(),rsGioca=()=>rs&&rsIo.id===rs.id&&rsIo.st==1&&rs.g==0&&(rs.f==2||rs.f==3);
 /* in rete */
 const inviaRs=()=>capofila&&rs?[rs.id,rs.g,rs.f,...[rs.x,rs.z,rs.h].map(q2),Math.round(rs.t*10),rs.r,rs.n,rs.k,rs.pg,...rs.X.map(q2)]:0,inviaRy=()=>[rsIo.id,rsIo.st,rsGioca()?rsIo.dpi:0,rsGu.n,rsGu.k,rsGu.c?1:0];
-const leggiRz=m=>{if(!Array.isArray(m)||!(lim(m[0],0,1e9)>0)||m.length<15)return null;return{id:lim(m[0],0,1e9),g:lim(m[1],0,2)|0,f:lim(m[2],0,8)|0,x:lim(m[3],-45,31),z:lim(m[4],-44,86),h:lim(m[5],-1e4,1e4),t:lim(m[6],0,2e3)/10,r:lim(m[7],0,RSL.length-1)|0,n:lim(m[8],0,99)|0,k:lim(m[9],0,6)|0,pg:lim(m[10],0,11)|0,X:m.slice(11,15).map(v=>lim(v,-90,90))}};
+const leggiRz=m=>{if(!Array.isArray(m)||!(lim(m[0],0,1e9)>0)||m.length<15)return null;return{id:lim(m[0],0,1e9),g:lim(m[1],0,3)|0,f:lim(m[2],0,8)|0,x:lim(m[3],-45,31),z:lim(m[4],-44,86),h:lim(m[5],-1e4,1e4),t:lim(m[6],0,2e3)/10,r:lim(m[7],0,RSL.length-1)|0,n:lim(m[8],0,99)|0,k:lim(m[9],0,6)|0,pg:lim(m[10],0,11)|0,X:m.slice(11,15).map(v=>lim(v,-90,90))}};
 const leggiRy=m=>Array.isArray(m)?{id:lim(m[0],0,1e9),st:lim(m[1],0,3)|0,dpi:lim(m[2],0,63)|0,n:lim(m[3],0,1e6)|0,k:lim(m[4],0,6)|0,c:m[5]===1}:null;
 const rsTutti=()=>[{st:rsIo.id===rs.id?rsIo.st:0,mio:1},...paG().map(([,a])=>({st:a.ry&&a.ry.id===rs.id?a.ry.st:0}))];
 /* --- avvio (capofila) --- */
-function rsAvvia(g){if(rs||lq||!capofila||!rsQui()||inGara())return false;let X;if(g==0){const s=lqStrada();if(!s||s[6]<10)return false;const l=Math.min(16,s[6]+3),a=Math.sin(s[2]),c=Math.cos(s[2]);X=[s[0]-a*1.5,s[1]-c*1.5,s[0]+a*(l-1.5),s[1]+c*(l-1.5)]}else{const p=orLibero(8,50,1.8)||[8,50];X=[...p,...p]}
-  rs={id:1+Math.random()*1e8|0,g,f:0,x:6.15,z:60.5,h:Math.PI,t:45,r:0,n:0,k:0,pg:0,X};return true}
+function rsAvvia(g){const su=rs&&rs.f==7?rs:null;if(rs&&!su||lq||!capofila||!rsQui()||inGara())return false;let X;if(g==0){const s=lqStrada();if(!s||s[6]<10)return false;const l=Math.min(16,s[6]+3),a=Math.sin(s[2]),c=Math.cos(s[2]);X=[s[0]-a*1.5,s[1]-c*1.5,s[0]+a*(l-1.5),s[1]+c*(l-1.5)]}else{const p=orLibero(8,50,1.8)||[8,50];X=[...p,...p]}
+  rs={id:1+Math.random()*1e8|0,g,f:0,x:RSU[0][0],z:RSU[0][1],h:0,us:1,t:60,r:0,n:0,k:0,pg:0,X};if(su)Object.assign(rs,{x:su.x,z:su.z,h:su.h,us:su.us});return true}
+/* il suo ufficio: casetta bianca dietro la macchina bianca, vicino al punto gara. Porta, angolo della macchina, piazzale: lì davanti c'è il muro invisibile, quindi questo pezzo si fa in linea retta */
+const RSU=[[-33.65,48.6],[-33.6,50.5],[-31.1,51.4]];
+function rsTratto(o,i,v,d){const[x,z]=RSU[i],a=x-o.x,b=z-o.z,l=Math.hypot(a,b);if(l<.12)return true;const s=Math.min(l,v*d);o.x+=a/l*s;o.z+=b/l*s;o.h=Math.atan2(a,b);return false}
+/* quando non c'è altro da fare sta spesso in cima alla scala, accanto alla macchinetta degli snack: da lì vede il piazzale (g 3, fase 7, n 1 = è arrivato su) */
+const RSB=[-26.95,68.45];let rsB=25,rsSu=0,rsOc=0;
+function rsSale(){rs={id:1+Math.random()*1e8|0,g:3,f:7,x:RSU[0][0],z:RSU[0][1],h:0,us:1,t:45,r:0,n:0,k:0,pg:0,X:[-31,51,-31,51]}}
 const rsDir=()=>Math.atan2(rs.X[2]-rs.X[0],rs.X[3]-rs.X[1]);
 /* olio: se lo vede cadere, o se ci passa accanto, strilla */
 const rsMacchia=(x,z,r)=>sporco.find(s=>!s.k&&D(s.x,s.z,x,z)<r);
@@ -4647,19 +4653,20 @@ function rsPolvere(){const s=rsMacchia(pe.x,pe.z,2.6);if(!s)return;sporco.splice
 /* un guaio: k tipo, c = dura ancora */
 function rsGuaio(k){if(!rsQui()||inGara()||mini)return;rsGu.n++;rsGu.k=k}
 function rsArriva(k,pg){if(T<rsC||!rsQui())return;const sta=rs&&rs.f!=8&&rs.g<2;if(sta&&rs.f>0)return;if(!rs&&(k==1||k==2||k==6)&&Math.random()>.5)return;rsC=T+70;
-  if(!rs)rs={id:1+Math.random()*1e8|0,g:2,x:6.15,z:60.5,h:Math.PI,r:0,n:0,X:[6.15,57,6.15,57]};rs.rip=sta?1:0;Object.assign(rs,{f:5,t:k==6?40:26,k,pg,n:0,vic:0})}
+  if(!rs)rs={id:1+Math.random()*1e8|0,g:2,x:RSU[0][0],z:RSU[0][1],h:0,us:1,r:0,n:0,X:[-31,51,-31,51]};rs.rip=sta?1:0;if(rs.g==3)rs.g=2;Object.assign(rs,{f:5,t:k==6?50:36,k,pg,n:0,vic:0})}
 const rsChi=pg=>{if(pg===Math.max(0,sv.pg))return VE[cur];return[...altri.values()].find(a=>a.r&&a.pg===pg)};
 /* --- lo muove il capofila. vai() scrive in .f e .pp: per questo cammina una copia --- */
 const rsMv={x:0,z:0,h:0,f:0};
-function rsCapo(d){const o=rs;o.t-=d;const va=(x,z,v)=>{const m=rsMv;if(D(m.x,m.z,o.x,o.z)>.01)m.pp=null;m.x=o.x;m.z=o.z;m.h=o.h;const r=vai(m,x,z,v,d);o.x=m.x;o.z=m.z;o.h=m.h;return r},X=o.X,h=rsDir(),fa=(f,t)=>{o.f=f;o.t=t};
+function rsCapo(d){const o=rs;if(o.us==null)o.us=o.x<-32.2?1:3;if(o.us<3&&o.f!=8){if(rsTratto(o,o.us,o.f==5?4.4:2.1,d))o.us++;return}o.t-=d;const va=(x,z,v)=>{const m=rsMv;if(D(m.x,m.z,o.x,o.z)>.01)m.pp=null;m.x=o.x;m.z=o.z;m.h=o.h;const r=vai(m,x,z,v,d);o.x=m.x;o.z=m.z;o.h=m.h;return r},X=o.X,h=rsDir(),fa=(f,t)=>{o.f=f;o.t=t};
   if(o.f==0){const a=va(o.g?X[0]:X[2],o.g?X[1]+1.6:X[3],2.6);if(a||o.t<0){if(!a){o.x=o.g?X[0]:X[2];o.z=o.g?X[1]+1.6:X[3]}o.h=o.g?Math.PI:h+Math.PI;fa(o.g?6:1,o.g?95:26)}}
-  else if(o.f==1){const l=rsTutti();if(l.every(q=>q.st>0)&&o.t>3)o.t=3;if(o.t<0){if(!l.some(q=>q.st>0))fa(8,40);else{o.n=0;rsNuova(o);fa(2,6)}}}
+  else if(o.f==1){const l=rsTutti();if(l.every(q=>q.st>0)&&o.t>3)o.t=3;if(o.t<0){if(!l.some(q=>q.st>0))fa(8,60);else{o.n=0;rsNuova(o);fa(2,6)}}}
   else if(o.f==2){o.h=h;if(o.t<0){o.h=h+Math.PI;fa(3,2.7)}}
   else if(o.f==3){o.h=h+Math.PI;if(o.t<0){const l=rsTutti();o.n++;if(o.n>=14||!l.some(q=>q.st==1))fa(4,60);else{rsNuova(o);fa(2,3.9+Math.random()*1.7)}}}
-  else if(o.f==4){const l=rsTutti();if(!l.some(q=>q.st==1||q.st==2)||o.t<0)fa(8,40)}
+  else if(o.f==4){const l=rsTutti();if(!l.some(q=>q.st==1||q.st==2)||o.t<0)fa(8,60)}
   else if(o.f==6){const l=rsTutti();if(l.every(q=>q.st>1)||o.t<0){o.n=l.filter(q=>q.st<2).length;fa(4,60)}}
-  else if(o.f==5){const c=rsChi(o.pg);if(c){const l=D(o.x,o.z,c.x,c.z);if(l>3.2)va(c.x,c.z,4.9);else{o.vic+=d;o.h=Math.atan2(c.x-o.x,c.z-o.z)}}const an=o.k==6?!!rsMacchia(o.x,o.z,7):o.pg===Math.max(0,sv.pg)?rsGu.c:c&&c.ry&&c.ry.c;if(!c||o.t<0||o.vic>(an?o.k==6?24:13:4.5))o.rip?(o.f=0,o.t=45,o.rip=0):fa(8,40)}
-  else if(o.f==8){if(va(6.15,58.2,2.3)||o.t<0){rs=null;rsT=430+Math.random()*240}}}
+  else if(o.f==5){const c=rsChi(o.pg);if(c){const l=D(o.x,o.z,c.x,c.z);if(l>3.2)va(c.x,c.z,4.9);else{o.vic+=d;o.h=Math.atan2(c.x-o.x,c.z-o.z)}}const an=o.k==6?!!rsMacchia(o.x,o.z,7):o.pg===Math.max(0,sv.pg)?rsGu.c:c&&c.ry&&c.ry.c;if(!c||o.t<0||o.vic>(an?o.k==6?24:13:4.5))o.rip?(o.f=0,o.t=60,o.rip=0):fa(8,60)}
+  else if(o.f==7){if(!o.n){const a=va(...RSB,2.3);if(a||o.t<0){if(!a){o.x=RSB[0];o.z=RSB[1]}o.n=1;o.t=130+Math.random()*90}}else{o.h=Math.PI+Math.sin(T*.35)*.55;if(o.t<0||tempo<60)fa(8,60)}}
+  else if(o.f==8){if(o.us>2){if(va(...RSU[2],2.3)||o.t<0){o.us=2;if(D(o.x,o.z,...RSU[2])>1){o.x=RSU[2][0];o.z=RSU[2][1]}}}else if(rsTratto(o,Math.max(0,o.us-1),2.1,d)&&--o.us<1){if(rs.g<2)rsT=430+Math.random()*240;rs=null;rsB=35+Math.random()*50}}}
 function rsNuova(o){let r;do r=Math.random()*RSL.length|0;while(r===o.r);o.r=r}
 /* --- quello che succede sul mio telefono --- */
 const rsDice=(t,s=3.2,u)=>{if(rs)bolla(rsO,t,u?'paro urlo':'ciao',s,2.35)},rsO={pg:RS,x:0,z:0,h:0,f:0};
@@ -4668,7 +4675,7 @@ function rsPasso(d){if(!inTurno){rs=null;rsPend=null;return}
   if(capofila){if(rs)rs.per=0;
     /* guai segnalati da me o dai colleghi */
     for(const[k,g]of[['io',rsGu],...paG().filter(([,a])=>a.ry).map(([k,a])=>[k,a.ry])]){const u=rsV.get(k);if(u===undefined)rsV.set(k,g.n);else if(g.n!==u){rsV.set(k,g.n);rsArriva(g.k,k=='io'?Math.max(0,sv.pg):altri.get(k).pg)}}
-    if(rs){if(run||insieme())rsCapo(d)}else if(run&&rsQui()&&!oltre()&&tempo>240&&!lq&&!(pa&&!pa.st)&&!inGara()&&(rsT-=d)<0){rsT=50;const g=rsUl?0:Math.random()<.4?1:0;if(rsAvvia(g))rsUl=g}}
+    if(rs&&(run||insieme()))rsCapo(d);if((!rs||rs.f==7&&rs.n)&&run&&rsQui()&&!oltre()&&tempo>240&&!lq&&!(pa&&!pa.st)&&!inGara()&&(rsT-=d)<0){rsT=50;const g=rsUl?0:Math.random()<.4?1:0;if(rsAvvia(g))rsUl=g}if(!rs&&run&&rsQui()&&tempo>120&&!inGara()&&(rsB-=d)<0)rsSale()}
   else{let m=null;for(const[,a]of paG())if(a.rz){m=a.rz;break}if(!m){if(rs&&(rs.per=(rs.per||0)+d)>4)rs=null}else{const n=!rs||rs.id!==m.id,v=n?m:rs,x=v.x,z=v.z;rs=Object.assign(n?{}:rs,m,{per:0});if(!n){const k=1-Math.exp(-d*9);rs.x=x+(m.x-x)*k;rs.z=z+(m.z-z)*k}}}
   if(!rs){rsF=0;rsU=-1;rsFirmaPoi(d);return}
   /* animazione, uguale per tutti */
@@ -4679,11 +4686,12 @@ function rsPasso(d){if(!inTurno){rs=null;rsPend=null;return}
 /* cambia la fase: cosa dice */
 let rsE=0,rsPk=0,rsVo=0,rsCh=0;
 function rsNuovaF(){const f=rs.f,g=rs.g;rsE=0;rsPk=0;rsVo=0;if(gpz)return;
-  if(f==0&&g<2){const t=g?'Tra poco facciamo la prova di evacuazione.':'Arrivo in piazzale: si gioca a 1 2 3 DPI. Poi due parole e la firma.';notifica(RS,t);scriviG(RS,t);rsCh=3}
+  if(f==0&&g<2){const t=g?'Tra poco facciamo la prova di evacuazione.':'Esco dall’ufficio: si gioca a 1 2 3 DPI. Poi due parole e la firma.';notifica(RS,t);scriviG(RS,t);rsCh=3}
   if(f==1){rsDice('Tutti alla linea! Un due tre... DPI!',4);say('Vai a piedi alla linea bianca e gialla davanti a Catenacci',4)}
   if(f==6){const t='PROVA DI EVACUAZIONE! Fermate i mezzi, a piedi e senza correre al punto di raccolta.';notifica(RS,t);scriviG(RS,t);rsDice('Prova di evacuazione! Con calma!',4,1);rsSi=0}
   if(f==3){rsDice('DPI!',2.2,1);nota(520,0,.18,.09,'square',760);vibra(25)}
-  if(f==5){rsCh=0;strillo(1)}
+  if(f==7&&rs.n)rsCh=2;
+  if(f==5){rsCh=0;strillo(1);if(rsSu)say('Catenacci ha visto tutto dalle macchinette e scende di corsa',3.5)}rsSu=f==7&&rs.n;
   if(f==4){if(g==1){rsDice(rs.n?`Ne ${rs.n==1?'manca uno':'mancano '+rs.n}! Appello da rifare`:'Appello fatto: ci siamo tutti!',4);if(rsIo.st>1)rsSpiega(pick(RSE));else say('Non eri al punto di raccolta: all’appello mancavi tu',4)}
     else if(rsIo.st==1){rsIo.st=2;rsIo.tardi=1;rsSpiega()}}
   if(f==8){if(g<2)rsDice(rsIo.st==3?pick(['Bravi. Io vado per funghi!','Tutti firmati: così mi piacete','Alla prossima. E il casco!']):'Vabbè, ripasso. Ma i DPI metteteli!',3.5);else rsDice('E mi raccomando!',2.5)}}
@@ -4692,9 +4700,10 @@ function rsVede(d){if(!run||!rsQui()||mini||inGara()||gv){rsGu.c=0;rsBi=0;return
   const v=VE[cur];if(v.i<3&&v.Q&&!v.rsq){v.rsq=1;rsGuaio(5)}else if(!v.Q)v.rsq=0}
 function rsMio(d){const f=rs.f,io=rsIo,v=VE[cur],k=D(v.x,v.z,rs.x,rs.z),X=rs.X;rsE+=d;
   if(f==5){if((rsCh-=d)<0){rsCh=1.5;rsDice(cur==3&&k<18&&pe.v<.3&&rs.k&&rs.k!=3&&Math.random()<.35?'ADOPERATEVI INVECE DI GUARDARE!':pick(RSG[rs.k][0]),1.6,1);if(k<45){strillo(1);scossa=Math.max(scossa,k<14?.12:0)}}if(rs.pg===Math.max(0,sv.pg)&&k<3.6&&!rs.det){rs.det=1;daiAura(-3);const[,t,n]=RSG[rs.k];setTimeout(()=>{if(!rs)return;rsDice(t,6);say('Catenacci: «'+t+'»',6);if(!rsPend)rsPend={n,t:0,s:95,r:1}},3200)}return}
+  if(f==7){rsAlto(d,k);return}
   if((f==0||f==1||f==6&&false)&&(rsCh-=d)<0){rsCh=7.5;if(k<30)rsDice(pick(RSC),4.2)}
   if((f==0||f==8)&&k<30){const s=rsMacchia(rs.x,rs.z,7);if(s&&!s.rsv){s.rsv=1;rsDice(pick(RSG[6][0]),3,1);strillo(1)}}
-  if(rs.g==2)return;
+  if(rs.g>1)return;
   /* passa un mezzo vicino: lui si sposta e lo dice */
   if(cur<3&&k<3&&Math.abs(v.v)>1.6&&T>rsRi){rsRi=T+12;v.v*=.25;rsDice('A passo d’uomo vicino alle persone!',3,1);suono('clacson')}else if(cur==0&&k<15&&mu.alt>.9&&Math.abs(mu.v)>2&&T>rsRi){rsRi=T+25;rsDice('Forche basse quando viaggi!',3,1)}
   if(rs.g==0){
@@ -4704,6 +4713,13 @@ function rsMio(d){const f=rs.f,io=rsIo,v=VE[cur],k=D(v.x,v.z,rs.x,rs.z),X=rs.X;r
       if(f==2||f==3)if(k<2.1&&!(f==3&&rsE<.6)){io.st=2;daiAura(4);suono('fine');const primo=!paG().some(([,a])=>a.ry&&a.ry.id===rs.id&&a.ry.st>1);io.primo=primo&&insieme();say(io.primo?'Preso! Sei il primo':'Preso! Ci sei riuscito',3);return rsSpiega()}
       if(f==3&&rsE>.55&&rsPk<2){const q=RSL[rs.r],man=RSD.filter((_,i)=>q[1]>>i&1&&!(io.dpi>>i&1)),mos=Math.hypot(jx,jy)>.12&&pe.v>.15;if(!rsPk||mos){if(man.length&&!rsPk||mos)rsBecca(mos&&!(man.length&&!rsPk)?'Ti sei mosso!':'Ti mancava: '+man.join(' e ').toLowerCase()+', '+q[2]);else{suono('ok');say('A posto: '+RSD.filter((_,i)=>q[1]>>i&1).join(' e ').toLowerCase()+', '+q[2],2.4)}rsPk=Math.max(rsPk,1)}}}}
   else if(f==6){ozio=0;if((rsSi-=d)<0){rsSi=1.1;if(sv.audio&&ac){nota(620,0,.5,.05,'square',930);nota(930,.52,.5,.05,'square',620)}}if(io.st<2){if(!io.st)io.st=1;if(cur==0&&mu.alt>.35)io.alte=1;if(cur==3&&corre()&&pe.v>5){io.corT=(io.corT||0)+d;if(io.corT>.7&&!io.cor){io.cor=1;rsDice('Non si corre!',2.5,1);say('In evacuazione non si corre: cammina',3)}}if(cur==3&&!pe.nas&&D(pe.x,pe.z,X[0],X[1])<3){io.st=2;suono('ok');say(io.cor?'Presente! Però hai corso':'Presente! Aspetta l’appello',4);rsDice(NOMEG()+', presente!',2.5)}}}}
+/* dall'alto vede anche quello che da terra gli sfuggirebbe */
+const RSA=['Da quassù si vede tutto','Io sto qua, ma vi guardo eh','Un pacchetto di patatine e controllo','Guarda quello come ha parcheggiato...','Da quassù contano pure i caschi','Bella vista. Mancano solo i funghi'];
+function rsAlto(d,k){if(!rs.n)return;const v=VE[cur],dice=(t,u)=>{rsRi=T+28;rsDice(t,3.5,u);if(u)strillo(1);if(k>14)say('Catenacci dalle macchinette: «'+t+'»',4)};
+  if(inBar(v.x,v.z)&&k<9){if((rsCh-=d)<0){rsCh=9;rsDice(k>3?'Ancora co’ ’ste slot?':pick(RSA),3.5)}return}
+  if(inBar(v.x,v.z)||inGara()||mini||pe.nas)return;
+  if(T>rsRi){if(cur==0&&mu.alt>.9&&Math.abs(mu.v)>1.5)return dice('Forche basse! Ti vedo da quassù!',1);if(cur<3&&Math.abs(v.v)>2.5&&[ros,ant,luca,erm,...[...altri.values()].filter(a=>a.r&&a.v==3)].some(a=>a&&D(a.x,a.z,v.x,v.z)<3.2))return dice('Piano! C’è gente a piedi lì!',1);if(cur==3&&corre()&&pe.v>5&&T>rsOc){rsOc=T+90;return dice('Non si corre in piazzale!',1)}
+    const s=sporco.find(s=>!s.k&&!s.rsv&&s.z<60);if(s){s.rsv=1;const z=ZONEM.reduce((a,b)=>D(a[1],a[2],s.x,s.z)<D(b[1],b[2],s.x,s.z)?a:b);return dice('Vedo olio a terra! Zona: '+z[0],1)}}}
 function rsBecca(t){const io=rsIo;rsPk=2;vibra(120);nota(200,0,.3,.08,'sawtooth',120);if(!io.per){io.per=1;rsDice('Per stavolta chiudo un occhio...',2.6);return say(t+'. Catenacci chiude un occhio, la prossima torni alla linea',4.5)}
   const X=rs.X,h=rsDir(),q=rnd(1.4);Object.assign(pe,{x:X[0]+Math.cos(h)*q,z:X[1]-Math.sin(h)*q,v:0});CAMs=null;rsDice('Alla linea!',2.4,1);say(t+'. Torni alla linea',4)}
 /* si cammina piano, e più roba hai addosso più sei lento: conviene mettere solo quello che serve */
@@ -4729,8 +4745,8 @@ function rsUI(){const g=!!rsGioca()&&run,b=document.body.classList;if(b.contains
   const v=!lq&&rs&&rs.g<2&&run&&!gv&&!mini&&!ab&&!gpz&&(rs.f==1||rs.f==6||rs.f==4||(rs.f==2||rs.f==3)&&rsIo.st>0)&&rsQui();if(!v)return;const e=$('lqh'),f=rs.f,s=Math.max(0,Math.ceil(rs.t)),st=rsIo.st;if(e.hidden)e.hidden=false;$('lqg').hidden=true;testo($('lqt'),rs.g?'Prova di evacuazione':'1 2 3 DPI');testo($('lqs'),f==1||f==6?s+' s':'');
   const X=rs.X,tot=D(X[0],X[1],X[2],X[3]);$('lqb').style.width=(rs.g?st>1?100:0:st>1?100:st?clamp(100-D(pe.x,pe.z,X[2],X[3])/tot*100,0,100):0).toFixed(0)+'%';
   testo($('lqd'),f==1?st?'Aspetta il via':cur<3?'Scendi e vai alla linea':'Vai alla linea':f==6?st>1?'Resta qui per l’appello':cur<3?'Ferma il mezzo, abbassa le forche e scendi':'A piedi al punto di raccolta, senza correre':f==4?st==3?'Foglio firmato':'Catenacci spiega: ascolta e firma':st>1?'Sei arrivato':RSL[rs.r][0]+(f==3?'. FERMO!':'. Cosa ti metti?'))}
-const rsAiuto=()=>{if(!rs||rs.g==2||!rsQui()||lq)return null;const X=rs.X;if(rs.f==1&&!rsIo.st)return['',X[0],1.4,X[1]];if(rs.f==6&&rsIo.st<2)return['',X[0],2.4,X[1]];if(rsGioca())return['',null];return null};
-const rsMenu=()=>`<h3>Catenacci, sicurezza</h3>${rs?'<p>È già in piazzale.</p>':capofila?'<button data-a="rs" data-n="0">1 2 3 DPI<small>Come un due tre stella, ma con i DPI giusti addosso. Anche da soli</small></button><button data-a="rs" data-n="1">Prova di evacuazione<small>Al punto di raccolta con calma, poi l’appello</small></button>':'<p>Passa da solo ogni tanto. Lo può chiamare chi ha aperto il piazzale per primo.</p>'}`;
+const rsAiuto=()=>{if(!rs||rs.g>1||!rsQui()||lq)return null;const X=rs.X;if(rs.f==1&&!rsIo.st)return['',X[0],1.4,X[1]];if(rs.f==6&&rsIo.st<2)return['',X[0],2.4,X[1]];if(rsGioca())return['',null];return null};
+const rsMenu=()=>`<h3>Catenacci, sicurezza</h3>${rs&&rs.f!=7?'<p>È già in piazzale.</p>':capofila?'<button data-a="rs" data-n="0">1 2 3 DPI<small>Come un due tre stella, ma con i DPI giusti addosso. Anche da soli</small></button><button data-a="rs" data-n="1">Prova di evacuazione<small>Al punto di raccolta con calma, poi l’appello</small></button>':'<p>Passa da solo ogni tanto. Lo può chiamare chi ha aperto il piazzale per primo.</p>'}`;
 const rsParti=g=>{riprendi();if(!rsAvvia(+g))say(lq?'Prima finite il lavoro di squadra':'Adesso non può venire: riprova tra poco',4)};
 /* --- modelli: linea, punto di raccolta e DPI da mettere in testa --- */
 {let b=new Build();for(let i=0;i<8;i++)b.box(.8,.02,.22,{x:-2.8+i*.8,y:.012,c:i%2?0xf2c21a:0xf4f4f0,ro:.7,r:0});MOD.rsLin=b.done(1);
@@ -4743,7 +4759,7 @@ const rsParti=g=>{riprendi();if(!rsAvvia(+g))say(lq?'Prima finite il lavoro di s
   b=new Build();{const G=[];for(let j=0;j<=6;j++){const e=j/6*1.5708,r=[];for(let i=0;i<=20;i++){const a=i/20*6.28319;r.push([Math.sin(a)*.040*Math.cos(e),Math.cos(a)*.037*Math.cos(e),Math.sin(e)*.034])}G.push(r)}tela(b,G,1,()=>({c:lin(0xf4f4f1),ro:.9,k:K.FABRIC}));b.cyl(.012,.008,{ax:'z',y:-.002,z:.034,c:0x2a6fd0,ro:.5,n:14});for(const s of[-1,1])for(const y of[-.010,.014])tubo_(b,[[s*.036,y,.004],[s*.066,y+.006,-.030],[s*.080,y+.012,-.080]],.0022,5,()=>({c:lin(0xe8e8e2),ro:.9}))}MOD.dpM=b.done(8)}
 /* id = personaggio, h = matrice della testa */
 function mettiDpi(h,id,m){const w=(NATT[id]||NATT[0])[0]/.082;if(m&1)(id==RS?MOD.dpB:MOD.dpC).put(mul(h,mul(natM(id),trs(0,-.012,-.002,0,0,0,.93))));if(m&2)MOD.dpO.put(mul(h,trs(0,HY+.001,.094,0,0,0,w)));if(m&4)MOD.dpU.put(mul(h,mul(trs(0,HY-.012,-.010),trs(0,0,0,0,0,0,w))));if(m&8)MOD.dpM.put(mul(h,trs(0,HY-.062,.094)))}
-function disegnaRs(){if(!rs||gpz||inGara())return;const o=rsO;dPersona(MOD.cat,{x:o.x,z:o.z,h:o.h,f:o.v>.15?o.f:0,st:'x',mani:o.mani,sal:o.sal});if(rs.g==2)return;const X=rs.X;if(rs.g==0&&rs.f<5)MOD.rsLin.put(trs(X[0],0,X[1],0,rsDir()));if(rs.g==1){MOD.rsRac.put(trs(X[0],0,X[1]-1.6));if(rs.f==6)MOD.ringG.put(trs(X[0],.02,X[1],0,0,0,2.4+Math.sin(T*4)*.1))}}
+function disegnaRs(){if(!rs||gpz||inGara())return;const o=rsO;dPersona(MOD.cat,{x:o.x,z:o.z,h:o.h,f:o.v>.15?o.f:0,st:'x',mani:o.mani,sal:o.sal});if(rs.g>1)return;const X=rs.X;if(rs.g==0&&rs.f<5)MOD.rsLin.put(trs(X[0],0,X[1],0,rsDir()));if(rs.g==1){MOD.rsRac.put(trs(X[0],0,X[1]-1.6));if(rs.f==6)MOD.ringG.put(trs(X[0],.02,X[1],0,0,0,2.4+Math.sin(T*4)*.1))}}
 </script>
 <script>
 /* ===== I TRE TURNI E LA FINE DEL TURNO =====
@@ -5174,7 +5190,7 @@ for(let i=PTP.length;i--;)if(/^(Torre|Stazione dei|Largo)/.test(PTP[i].n))PTP.sp
 const MPK={zone:['Zone','#ffb13d'],nasc:['Nascondigli','#c58bff'],mezzi:['Mezzi','#5fd0ff'],gio:['Mini giochi','#ff7ad6']},MPB=[-47,-46,34,75];/*BBOX*/
 let mg_A='',mg_S=-1,meta=null,mg_I=null,mg_P=[],mg_Z={k:1,x:0,z:0},mg_Q=null,mg_G='';
 const MPPO=['Tutto il porto','#ffd23f'];
-const ZONEM=[['Legno',-25,-14.6],['Ferro',-16.5,-19.4],['Plastica',-5.7,-25.3],['Food',2.9,-30.1],['Cassoni di fondo',14.5,-35.8],['Pedane da impilare',25.2,-27.4],['Cassoni lato binari',24.6,-16.2],['Viaggio A',ZONE[0].x,ZONE[0].z],['Viaggio B',ZONE[1].x,ZONE[1].z],['Viaggio C',ZONE[2].x,ZONE[2].z],['Posto dei pianali',22.4,45],['Lavaggio cassoni',26.3,52.8],['Rifiuti misti',-28,-3.5],['Cassonetti per codice',-32.7,-8.7],['Cassoni indifferenziato',-34.3,8.8],['Tettoia con le file',0,18.4],['Capannone',0,39],['Cassoni del silo',-11.6,39],['Pesa',10.6,42],['Entrata camion',15.5,59],['Ufficio di Ermanno',5,65.5],['Officina di Orsini',-17.2,63],['Spogliatoi',-35.9,59.6],['Macchinette e slot',-26.6,60.4]];
+const ZONEM=[['Legno',-25,-14.6],['Ferro',-16.5,-19.4],['Plastica',-5.7,-25.3],['Food',2.9,-30.1],['Cassoni di fondo',14.5,-35.8],['Pedane da impilare',25.2,-27.4],['Cassoni lato binari',24.6,-16.2],['Viaggio A',ZONE[0].x,ZONE[0].z],['Viaggio B',ZONE[1].x,ZONE[1].z],['Viaggio C',ZONE[2].x,ZONE[2].z],['Posto dei pianali',22.4,45],['Lavaggio cassoni',26.3,52.8],['Rifiuti misti',-28,-3.5],['Cassonetti per codice',-32.7,-8.7],['Cassoni indifferenziato',-34.3,8.8],['Tettoia con le file',0,18.4],['Capannone',0,39],['Cassoni del silo',-11.6,39],['Pesa',10.6,42],['Entrata camion',15.5,59],['Ufficio di Ermanno',5,65.5],['Officina di Orsini',-17.2,63],['Ufficio di Catenacci',-32,50.4],['Spogliatoi',-35.9,59.6],['Macchinette e slot',-26.6,60.4]];
 function puntiM(c){if(c=='porto')return PTP;if(c=='zone')return ZONEM.map(([n,x,z])=>({n,x,z}));if(c=='nasc')return NASC.map(o=>({n:o.n,x:o.px,z:o.pz}));
   if(c=='gio')return[{n:'Gara di muletti',x:PADG[0],z:PADG[1]},...Object.values(GIO).map(g=>({n:g.n,x:g.x,z:g.z})),{n:'Impila le pedane',x:25.2,z:-27.4},{n:'Carica il camion',x:ZONE[1].x,z:ZONE[1].z},...(camPed()?[{n:'Viaggio delle pedane, adesso',x:camPed().x,z:camPed().z+8}]:[]),{n:'Lava i cassoni',x:26.3,z:52.8},{n:'Giro di ronda (solo Ermanno)',x:6,z:62}];
   const N=['Muletto','Ragno','Bobcat'],chi=v=>v.i==cur&&cur<3?' (il tuo)':'',L=presenti().filter(v=>v.i<3).map(v=>({n:N[v.i]+chi(v),x:v.x,z:v.z,h:v.h,v:1}));parco.forEach(p=>L.push({n:N[p.i],x:p.x,z:p.z,h:p.h,v:1}));for(const a of altri.values())if(a.r&&a.m&&!L.some(l=>D(l.x,l.z,a.x,a.z)<1.5))L.push({n:'Mezzo di '+PGN[a.pg],x:a.x,z:a.z,h:a.h,v:1});camion.forEach(k=>L.push({n:'Camion',x:k.x,z:k.z,h:k.h,v:1}));
