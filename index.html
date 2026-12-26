@@ -4869,6 +4869,15 @@ async function cambiaNome(n,torna){n=nomeOk(n);if(accB)return;if(n===sv.nome)ret
 /* si esce salvando: online se c'è rete, e comunque una copia resta qui, sotto il suo codice */
 async function esciAccesso(){if(accB)return;accB=1;accM('Salvo e chiudo...');salvaAura();const t=timbra();tieniCopia(codH(sv.cod),t,sv.agg||Date.now());await Promise.race([codMio(),new Promise(r=>setTimeout(r,4000))]);
   const o={};for(const k in sv)if(!CAMPI.includes(k)&&!['nome','cod','codA','codB','agg','rec','gara'].includes(k))o[k]=sv[k];chiusoS=1;try{localStorage.setItem('piazzale',JSON.stringify(o))}catch(e){}location.reload()}
+/* ===== VERSIONE NUOVA: il telefono può tenersi la pagina vecchia. Si confronta la data del file sul sito con quella della pagina aperta; nel menu si ricarica da sola (una volta per versione), in gioco si avvisa soltanto ===== */
+let nuovaV='',nuovaD=0;
+const menuFermo=()=>!run&&!inTurno&&!gpz&&!$('fin').hidden&&$('fin').classList.contains('tit')&&!(document.activeElement&&document.activeElement.tagName=='INPUT');
+async function versioneOra(){if(!window.PONTE||window.PROVA&&!window.PROVAV)return;
+  if(!nuovaV)try{const r=await fetch(location.href.split(/[?#]/)[0],{method:'HEAD',cache:'no-store'}),m=r.ok&&r.headers.get('last-modified'),a=Date.parse(m),b=Date.parse(document.lastModified);if(m&&a-b>3000)nuovaV=m}catch(e){}
+  if(!nuovaV)return;let gia='';try{gia=sessionStorage.getItem('pzVer')}catch(e){gia=nuovaV}
+  if(menuFermo()&&gia!==nuovaV){try{sessionStorage.setItem('pzVer',nuovaV)}catch(e){return}location.reload();return}
+  if(!nuovaD&&(run||gpz)){nuovaD=1;{const t='C’è una versione nuova del gioco: quando torni al menu si aggiorna da sola.';if(gpz)pzDi(t,8);else{msg=t;msgT=8}}}}
+setTimeout(versioneOra,1500);setInterval(()=>nuovaV&&versioneOra(),4000);setInterval(versioneOra,300e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)versioneOra()});
 </script>
 <script>
 /* --- viaggio delle pedane: quando i posti al 17 sono tutti pieni arriva il camion col pavimento mobile
