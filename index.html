@@ -6011,18 +6011,21 @@ PZRI.push(
  /* distributore: due pensiline bianche, il casotto di mattoni */
  ...[[-476,-938],[-466,-915]].map(([x,z])=>[x,z,7,(e,o)=>{const l=pzLoc(e,...pzCentro(o.p),-.35);for(const s of[-1,1]){l.b(.45,4.6,.45,0,2.3,s*3,{c:0xc9cdcc});l.q([[0,4.7,-6*s],[0,4.7,6*s],[s*4.6,5.5,6*s],[s*4.6,5.5,-6*s]],{c:0xeef0ee});l.q([[0,4.5,6*s],[0,4.5,-6*s],[s*4.6,5.3,-6*s],[s*4.6,5.3,6*s]],{c:0xd5d9d8});l.b(.9,1.7,.7,0,.95,s*1.4,{c:0xdfe2e0})}l.b(1.8,.2,9,0,.1,0,{c:0xa9a69e,k:K.MATTE})}]),
  [-499,-933,6,(e,o)=>teFasce(e,o.p,[[2.9,0x8f5f48,K.MURO],[.4,0xb9aa98,K.MATTE]],{c:0x8d8a82,k:K.MATTE})]);
-PZED.push([-478,-1062,8,{c:0xe4e6e2,h:3}],[-435,-1051,8,{c:0xe4e6e2,h:3}]);
+PZRI.push([-477,-1062,5,(e,o)=>teFasce(e,o.p,[[1.1,0xe4e6e2,K.MATTE],[1.2,0x39474f,K.VETRATA],[.9,0xe4e6e2,K.MATTE]],{c:0xd9dcda,k:K.MATTE})]);
+PZED.push([-435,-1051,8,{c:0xe4e6e2,h:3}]);
 /* due capannoni di telo bianco, alti, in testa ai magazzini */
 const mgTelo=(X,Z,W,L)=>{TEO.push([X,Z,MGH-1.5708,L,W]);PZEX.push([X,Z,e=>{const l=pzLoc(e,X,Z,MGH-1.5708),T={c:0xeff1ef,k:K.CORR,ro:.6},H=11,C=15;for(const s of[-1,1]){l.b(.3,H,L,s*W/2,H/2,0,T);const v=[[s*W/2,H,-L/2],[s*W/2,H,L/2],[0,C,L/2],[0,C,-L/2]];l.q(s>0?v:[v[1],v[0],v[3],v[2]],T);l.b(W,H,.3,0,H/2,s*L/2,T);const t=[[-W/2,H,s*L/2],[W/2,H,s*L/2],[0,C,s*L/2],[0,C,s*L/2]];l.q(s>0?t:[t[1],t[0],t[2],t[3]],T);l.b(7,7,.5,0,3.5,s*L/2,{c:0x4a5258,k:K.CORR})}}])};
 mgTelo(-160,-712,21,66);mgTelo(-93,-617,20,58);
-/* varco: due volte grigie sfalsate su archi inclinati, corsie sotto */
-{const X=-479,Z=-1059,H=2.143,W=33,A=8.6,N=12;PZEX.push([X,Z,(e,b)=>{const l=pzLoc(e,X,Z,H),R={c:0x77706a,ro:.6},P=(i,k=1)=>{const a=Math.PI*i/N;return[-Math.cos(a)*W/2*k,Math.sin(a)*A+.1]},r=(p,q,w)=>{const f=v=>{const c=l.p(v[0],v[2]);return[c[0],v[1],c[1]]};e.rod(f(p),f(q),w,R)};
-  for(const z of[-15,-8.5,-2,2,8.5,15])for(let i=0;i<N;i++){const[a,y]=P(i),[c,u]=P(i+1);r([a,y,z],[c,u,z],.3)}
-  for(const[z0,z1,i0,i1]of[[-15.6,-1.6,2,10],[1.6,15.6,2,10]])for(let i=i0;i<i1;i++){const[a,y]=P(i),[c,u]=P(i+1),t=.35,V=[[a,y+t,z0],[a,y+t,z1],[c,u+t,z1],[c,u+t,z0]];l.q(V,{c:0x45423f,k:K.CORR,ro:.6});l.q([V[1],V[0],V[3],V[2]].map(v=>[v[0],v[1]-.12,v[2]]),{c:0x8b8884,k:K.MATTE})}
-  for(let i=2;i<10;i+=2){const[a,y]=P(i),[c,u]=P(i+1);r([a,y,-2],[c,u,2],.14);r([c,u,-2],[a,y,2],.14);r([a,y,-2],[a,y,2],.16)}
-  for(const s of[-1,1])for(const z of[-15,-8.5,-2,2,8.5,15])l.b(1.4,.7,1.4,s*W/2,.35,z,{c:0xa9a69e,k:K.MATTE});
-  for(const z of[-9,0,9])l.b(1.5,.22,5,0,.11,z,{c:0xc9a02a,k:K.MATTE});for(const s of[0,1])pzCart(b,7,1.7,0,{x:l.p(0,s?15.9:-15.9)[0],z:l.p(0,s?15.9:-15.9)[1],y:7.4,ry:H+(s?0:3.1416)})}]);
- const c=Math.cos(H),s=Math.sin(H);for(const q of[-1,1])for(const z of[-15,-8.5,-2,2,8.5,15])TEO.push([X+c*q*W/2+s*z,Z-s*q*W/2+c*z,H,1.4,1.4])}
+/* varco: due volte grigie affiancate, una per carreggiata. L'arco corre nel senso di marcia (x), le file di archi sono una accanto all'altra (z); in mezzo solo gli archi nudi sopra il gabbiotto.
+   Dal video del proprietario, che ha corretto il verso (26/12): non girarle. Nessun piede in corsia */
+{const X=-479,Z=-1059,H=2.143+Math.PI/2,W=28,A=8.8,N=12,ZA=[-16,-4.6,-1.5,1.5,4.6,16];PZEX.push([X,Z,(e,b)=>{const l=pzLoc(e,X,Z,H),R={c:0x77706a,ro:.6},P=i=>{const a=Math.PI*i/N;return[-Math.cos(a)*W/2,Math.sin(a)*A+.1]},r=(p,q,w)=>{const f=v=>{const c=l.p(v[0],v[2]);return[c[0],v[1],c[1]]};e.rod(f(p),f(q),w,R)};
+  for(const z of ZA)for(let i=0;i<N;i++){const[a,y]=P(i),[c,u]=P(i+1);r([a,y,z],[c,u,z],.3)}
+  for(const[z0,z1]of[[-16.6,-4.1],[4.1,16.6]])for(let i=2;i<10;i++){const[a,y]=P(i),[c,u]=P(i+1),t=.35,V=[[a,y+t,z0],[a,y+t,z1],[c,u+t,z1],[c,u+t,z0]];l.q(V,{c:0x45423f,k:K.CORR,ro:.6});l.q([V[1],V[0],V[3],V[2]].map(v=>[v[0],v[1]-.12,v[2]]),{c:0x8b8884,k:K.MATTE})}
+  for(let i=2;i<=10;i++){const[a,y]=P(i);r([a,y,-4.6],[a,y,4.6],.16);if(i<10){const[c,u]=P(i+1);for(const z of[-4.6,1.5])r([a,y,z],[c,u,z+3.1],.12)}}
+  for(const s of[-1,1]){for(const z of ZA)l.b(1.4,.7,1.4,s*W/2,.35,z,{c:0xa9a69e,k:K.MATTE});
+   l.b(4.4,.22,1.8,0,.11,s*15,{c:0xc9a02a,k:K.MATTE});l.b(2,2.5,1.4,0,1.45,s*15,{c:0xd9dcda,k:K.MATTE});l.b(2.04,.8,1.44,0,1.9,s*15,{c:0x39474f,k:K.VETRATA});
+   const q=l.p(s*12.6,-s*10.3);pzCart(b,7,1.7,0,{x:q[0],z:q[1],y:5.6,ry:H+s*Math.PI/2})}}]);
+ const c=Math.cos(H),s=Math.sin(H),m=(x,z,a,b)=>TEO.push([X+c*x+s*z,Z-s*x+c*z,H,a,b]);for(const z of ZA)for(const q of[-1,1])m(q*W/2,z,1.4,1.4);for(const q of[-1,1])m(0,q*15,1.8,4.4)}
 /* tettoia bianca dei controlli nel giro dei camion */
 PZEX.push([-456,-1023,e=>{const l=pzLoc(e,-456,-1023,1.65);for(const s of[-1,1]){for(const z of[-6,6])l.b(.5,4.6,.5,s*3.4,2.3,z,{c:0x2c5f8c});l.b(1.4,1,9,s*3.4,.5,0,{c:0xb3a98f,k:K.MATTE});l.q([[s*4.4,4.6,-7*s],[s*4.4,4.6,7*s],[0,6,7*s],[0,6,-7*s]],{c:0xf0f1ee,k:K.MATTE})}l.b(8.8,.5,14,0,4.4,0,{c:0xe9ebe8,k:K.MATTE})}]);
 TEO.push([-456,-1023,1.65,13,8.4]);
