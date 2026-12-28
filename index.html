@@ -217,6 +217,9 @@ dl{margin:0 0 8px}dt{font-weight:800;color:var(--or);margin-top:9px}dd{margin:1p
 #fot::after{content:'';position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}#fot.flash::after{animation:fofl .35s}@keyframes fofl{0%{opacity:.85}100%{opacity:0}}
 #fov{position:fixed;inset:0;z-index:61;background:#0c0e10;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:calc(12px + var(--st0)) 12px calc(14px + var(--sb))}#fov img{flex:0 1 auto;min-height:0;max-width:100%;object-fit:contain;border-radius:6px;-webkit-touch-callout:default}#fov p{margin:0;font-size:13px;min-height:18px;text-align:center}#fov div{display:flex;gap:10px;width:100%;max-width:420px}#fov button{flex:1;margin:0;min-height:48px}
 @media(orientation:landscape) and (max-height:560px){.fog{padding-bottom:calc(8px + var(--sb));padding-right:calc(104px + env(safe-area-inset-right));gap:4px}#fot .fox{left:auto;right:calc(18px + env(safe-area-inset-right));bottom:calc(24px + var(--sb))}}
+/* il telefono sta sotto la mappina, nel piazzale e nel porto (28/12, chiesto dal proprietario) */
+#grp{position:fixed!important;right:var(--sr);top:calc(190px + var(--st));width:82px!important;height:44px!important;border-radius:13px;z-index:3}
+@media(orientation:landscape) and (max-height:560px){/* di traverso sotto non ci sta: copriva «Abbassa». Va sul fianco della mappina */#grp{width:44px!important;right:calc(var(--sr) + 74px);top:calc(54px + var(--st))}}
 #cel{position:fixed;right:var(--sr);bottom:calc(10px + var(--sb));transform-origin:80% 100%;transition:none}
 #cel[hidden]{display:none}
 #cel.su{animation:celsu .42s cubic-bezier(.2,.9,.3,1)}
