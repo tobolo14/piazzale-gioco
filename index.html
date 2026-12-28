@@ -2304,8 +2304,10 @@ async function smSuono(p,c){const id=p+c;let b=smM.get(id);if(b)return b;const q
 /* si sente più piano da lontano e dal lato giusto; una frase per persona, al massimo due insieme */
 function smDove(o){const e=CAM.e,io=o==='io'||!o||o.x==null||!e,l=io?2:Math.hypot(o.x-e[0],o.z-e[2]);let pan=0;if(!io&&CAM.t){const r=Math.atan2(CAM.t[0]-e[0],CAM.t[2]-e[2]),a=Math.atan2(o.x-e[0],o.z-e[2]);pan=clamp(-Math.sin(a-r)*.6*Math.min(1,l/4),-.6,.6)}return[l>26?0:1.15/(1+Math.max(0,l-4)*.17),pan]}
 function smParla(o,t,pg){if(!smOk()||!t)return;if(!smI)return smIndice();const c=smCh(t),n=ac.currentTime;if(!smI[pg]||!smI[pg][c])return;if(typeof o=='object'){if(o.smT===c&&n-(o.smN||-9)<4)return;o.smT=c;o.smN=n}if(smDove(o)[0]<.12)return;
-  smU=smU.filter(u=>{if(u.f<=n)return false;if(u.o===o){try{u.g.gain.setTargetAtTime(0,n,.02);u.s&&u.s.stop(n+.12)}catch(e){}u.no=1;return false}return true});if(smU.length>=2)return;const u={o,f:n+6};smU.push(u);
-  smSuono(pg,c).then(b=>{const m=ac.currentTime;if(u.no||!smOk()||m-n>1.6){u.f=0;return}const[v,pan]=smDove(o),s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;g.gain.value=v;s.connect(g);let w=g;if(ac.createStereoPanner){w=ac.createStereoPanner();w.pan.value=pan;g.connect(w)}w.connect(miN('vo'));s.start();Object.assign(u,{s,g,f:m+b.duration})}).catch(()=>{u.f=0})}
+  smU=smU.filter(u=>{if(u.f<=n)return false;if(u.o===o){try{u.g.gain.setTargetAtTime(0,n,.02);u.s&&u.s.stop(n+.12)}catch(e){}u.no=1;return false}return true});if(smU.length>=2)return;const u={o,t,n,f:n+6};smU.push(u);
+  smSuono(pg,c).then(b=>{const m=ac.currentTime;if(u.no||!smOk()||m-n>1.6){u.f=0;u.ko=1;return}const[v,pan]=smDove(o),s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;g.gain.value=v;s.connect(g);let w=g;if(ac.createStereoPanner){w=ac.createStereoPanner();w.pan.value=pan;g.connect(w)}w.connect(miN('vo'));s.start();Object.assign(u,{s,g,f:m+b.duration})}).catch(()=>{u.f=0;u.ko=1})}
+/* chiesto dal proprietario (28/12): se la frase si sente davvero, il suo fumetto non compare. Resta scritto tutto ciò che non ha voce: chat dei colleghi veri, chi è lontano, frasi non registrate o non arrivate in tempo */
+const smDice=b=>{if(!smOk())return false;const u=b.vu=b.vu||smU.find(u=>u.o===b.o&&u.t===b.t);return!!u&&!u.ko&&(!!u.s||ac.currentTime-u.n<1.2)&&orT(b.t)===b.t};
 </script>
 <script>
 /* ===== GIOCO ===== */
@@ -5840,7 +5842,7 @@ function fuDisegna(){const box=$('bolle'),L=run?bolle:gpz?geB:[],W=innerWidth,H=
   if(fuN%8==1){fuFi=FUX.map(i=>{const e=$(i);if(!e||e.hidden)return null;const r=e.getBoundingClientRect();return r.width&&r.height&&getComputedStyle(e).visibility!='hidden'?[r.left-4,r.top-4,r.right+4,r.bottom+4]:null}).filter(Boolean);if($('tg').hidden&&fuTg&&fuTg[4]==W&&!(run&&inGara()))fuFi.unshift(fuTg)}
   for(const c of[...box.children])if(!L.some(b=>b.e_===c))c.remove();
   const P=L.map(b=>{const io=b.o==='io',o=io?VE[cur]:b.o;let p=project(o.x,io?testaY():b.y,o.z);if(io&&sv.vista==1)p={x:W/2,y:H*.45};return{b,p,k:(b.e_&&!b.att?0:20)+(io?0:/paro/.test(b.c)?1:2)+(p&&p.z||0)*1e-3}}).sort((a,b)=>a.k-b.k);
-  const R=fuFi.slice();let n=0;for(const{b,p}of P){const via=a=>{b.att=a;if(b.e_)b.e_.hidden=true;b.yy=null};if(!p||p.back){via(0);continue}if(n>=3){via(1);continue}
+  const R=fuFi.slice();let n=0;for(const{b,p}of P){const via=a=>{b.att=a;if(b.e_)b.e_.hidden=true;b.yy=null};if(smDice(b)||!p||p.back){via(0);continue}if(n>=3){via(1);continue}
     let e=b.e_;if(!e||e.parentNode!==box){e=b.e_=document.createElement('div');e.append(document.createElement('small'),document.createElement('span'));box.append(e);b.u_=null}const c='bo '+b.c;if(b.u_!==b.t+c){b.u_=b.t+c;e.className=c;e.hidden=false;testo(e.lastChild,orT(b.t));const N=fuNome(b);testo(e.firstChild,N);e.firstChild.hidden=!N;b.w_=e.offsetWidth;b.h_=e.offsetHeight}
     const w=b.w_/2,h=b.h_,x=clamp(p.x,w+8,W-w-8),mn=h+(fuFi[0]?fuFi[0][3]:8),mx=Math.max(mn,H*.7),y0=clamp(p.y,mn,mx),q=y=>[x-w,y-h,x+w,y+12],ok=y=>y>=mn-.5&&y<=mx+.5&&!R.some(r=>fuTocca(q(y),r));
     /* il posto più vicino alla testa; se quello di prima va ancora bene non si salta */const C=[y0,y0+(b.of||0),...R.flatMap(r=>[r[1]-13,r[3]+h+1])].filter(ok);if(!C.length){via(1);continue}const y=C.reduce((a,v)=>{const f=v=>Math.abs(v-y0)-(Math.abs(v-y0-(b.of||0))<1?26:0);return f(v)<f(a)?v:a});
@@ -7271,7 +7273,7 @@ let guT=0;function guGrido(){if(!suOn()||!suG||miV('ga')<=0||ac.currentTime<guT)
 /* ===== MIXER AUDIO (28/12, chiesto dal proprietario) =====
    Un cursore per ogni tipo di suono, in pausa → «Mixer audio». `sv.mix` tiene solo quelli cambiati, da 0 a 1; 0 = spento (voci sintetiche e musica del gioco lo sono di base, deciso dal proprietario), .7 = volume di progetto.
    La radio resta in `sv.vol` (`volMus`), così è lo stesso cursore dell'app Radio. */
-const MIX=[['ra','Radio','',.7],['vo','Voci dei personaggi','',0],['cv','Colleghi al microfono','',.7],['mo','Motore del mio mezzo','',.7],['ef','Effetti','clacson, urti, soldi',.7],['ga','Gabbiani','',.7],['ve','Mezzi in lontananza','e sirene delle navi',.7],['ma','Mare','',.2],['mu','Musica del gioco','',0]];
+const MIX=[['ra','Radio','',.7],['vo','Voci dei personaggi','se accese, niente fumetti',0],['cv','Colleghi al microfono','',.7],['mo','Motore del mio mezzo','',.7],['ef','Effetti','clacson, urti, soldi',.7],['ga','Gabbiani','',.7],['ve','Mezzi in lontananza','e sirene delle navi',.7],['ma','Mare','',.2],['mu','Musica del gioco','',0]];
 /* scelte fatte con i vecchi pulsanti acceso/spento */
 {const m=sv.mix||(sv.mix={});if(sv.nvo)m.vo=0;if(sv.nsp)m.ma=m.ga=m.ve=0;if(sv.mug)m.mu=.7;for(const k of['nvo','nsp','mug'])delete sv[k]}
 function miV(k){return k=='ra'?volMus():(sv.mix||{})[k]??MIX.find(a=>a[0]==k)[3]}
