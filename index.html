@@ -245,7 +245,8 @@ dl{margin:0 0 8px}dt{font-weight:800;color:var(--or);margin-top:9px}dd{margin:1p
 .ces i{width:15px;height:11px;background:linear-gradient(90deg,#fff 3px,#0000 3px 4px,#fff 4px 7px,#0000 7px 8px,#fff 8px 11px,#0000 11px 12px,#fff 12px);clip-path:polygon(0 70%,100% 0,100% 100%,0 100%)}
 .ces u{width:22px;height:11px;border:1.5px solid #fff;border-radius:3px;background:linear-gradient(90deg,#fff 68%,#0000 68%) content-box;padding:1px}
 .cew{text-align:center;padding:4px 0 10px;text-shadow:0 1px 5px #0007}.cew b{display:block;font-size:40px;line-height:1.05;font-weight:650;font-variant-numeric:tabular-nums}.cew small{font-size:13px;font-weight:600}
-.cea{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 4px}
+.cea{display:grid;grid-template-rows:repeat(4,auto);grid-auto-columns:33.333%;gap:12px 0;overflow:hidden;padding-top:7px;margin-top:-7px}
+.ced{flex:none;display:flex;justify-content:center;align-items:flex-end;gap:7px;width:100%;height:22px;margin:0;padding:0;background:none}.ced[hidden]{display:none}.ced i{width:7px;height:7px;border-radius:50%;background:#fff6}.ced .qui{background:#fff}.ced .nuo{background:#ff3b30}
 .cea button{display:block;margin:0;padding:0;width:100%;background:none;color:#fff;font-size:12px;font-weight:650;line-height:1.25;text-shadow:0 1px 3px #000a;pointer-events:auto}
 .cea span{position:relative;display:grid;place-items:center;width:54px;height:54px;margin:0 auto 3px;border-radius:15px;background:linear-gradient(#ffffff2e,#0000) var(--c);box-shadow:0 2px 6px #0006;transition:transform .1s}
 .cea .giu span{transform:scale(.88)}.cea svg{width:32px;height:32px;fill:#fff}
@@ -265,7 +266,7 @@ dl{margin:0 0 8px}dt{font-weight:800;color:var(--or);margin-top:9px}dd{margin:1p
 #teh{position:absolute;left:0;bottom:0}
 #tel:has(.rosso){box-shadow:0 0 0 2px #ff3b30,0 0 34px #ff3b30}
 .contel :is(#zona,#joy,#zona2,#joy2,#ruota,.az,#sta,#seg){visibility:hidden}
-@media (max-height:480px){#cel,.celc{width:262px}.cew{padding:0 0 5px}.cew b{display:none}#cel .ces{height:24px}#cel .ceh{height:24px}#cel .ceh::after{top:10px}.cea{gap:5px 4px}.cea span{width:43px;height:43px;border-radius:13px;margin-bottom:1px}.cea svg{width:27px;height:27px}#telo{display:none}#tel{height:calc(100vh - 20px - var(--sb));width:230px}.cel #fin{padding-top:8px}.cel .cet{height:100%;width:min(400px,52vw)}.cel #fin.scrive .cet{height:100%}}
+@media (max-height:480px){#cel,.celc{width:206px;padding:0 6px}.cew{padding:0 0 5px}.cew b{display:none}#cel .ces{height:24px}#cel .ceh{height:20px}#cel .ceh::after{top:8px}.ced{height:14px}.cea{gap:4px 0}.cea span{width:43px;height:43px;border-radius:13px;margin-bottom:1px}.cea svg{width:27px;height:27px}#telo{display:none}#tel{height:calc(100vh - 20px - var(--sb));width:230px}.cel #fin{padding-top:8px}.cel .cet{height:100%;width:min(400px,52vw)}.cel #fin.scrive .cet{height:100%}}
 .avo{margin:0 0 14px;padding-left:22px;text-align:left;line-height:1.45;list-style:decimal}#fin .avo li{display:list-item;border:0;padding:4px 0}#fin .avo b{display:inline;font-weight:700}
 #fin .rdp{display:grid;gap:10px;margin:0 0 12px;padding:12px;border-radius:14px;background:#20272c;border-left:5px solid var(--c)}
 #fin .rdp p{display:grid;margin:0;min-width:0;color:#fff}
@@ -6566,21 +6567,28 @@ const CELAPP=[
  ['Video','#e0315c','<path d="M10 6l17 10-17 10z"/>',()=>{if(!pe.nas||gpz)return celDi('I video solo da imboscato');celGiu(1);apriTel();tasti()}],
  ['Carriera','#b7791f','<path d="M9 4h14v3h5c0 7-3 9-6 10-1 2-3 3-4 3v4h5v4H9v-4h5v-4c-1 0-3-1-4-3-3-1-6-3-6-10h5z"/>',()=>gpz?celDi('Si apre nel piazzale'):celApri(()=>apriCar(()=>{celMetti();celCasa()}))]];
 /* la schermata con le app */
-{const e=document.createElement('div');e.id='cel';e.hidden=true;e.innerHTML='<div class="ces"><b></b><i></i><u></u></div><div class="cew"><b></b><small></small></div><div class="cea">'+CELAPP.map((a,i)=>`<button data-i="${i}" aria-label="${a[0]}"><span style="--c:${a[1]}"><svg viewBox="0 0 32 32" aria-hidden="true">${a[2]}</svg><em hidden></em></span>${a[0]}</button>`).join('')+'</div><button class="ceh" aria-label="Metti via il telefono"></button>';document.body.append(e);
+{const e=document.createElement('div');e.id='cel';e.hidden=true;e.innerHTML='<div class="ces"><b></b><i></i><u></u></div><div class="cew"><b></b><small></small></div><div class="cea">'+CELAPP.map((a,i)=>`<button data-i="${i}" aria-label="${a[0]}"><span style="--c:${a[1]}"><svg viewBox="0 0 32 32" aria-hidden="true">${a[2]}</svg><em hidden></em></span>${a[0]}</button>`).join('')+'</div><button class="ced" data-p="1" aria-label="Altre app"></button><button class="ceh" aria-label="Metti via il telefono"></button>';document.body.append(e);
  let g=null;/* tocco o trascinamento in giù: funziona anche con l'altro pollice sulla levetta */
- e.addEventListener('pointerdown',v=>{v.preventDefault();audioOn();if(g)return;const b=v.target.closest('button');g={id:v.pointerId,y:v.clientY,b};try{e.setPointerCapture(v.pointerId)}catch(_){}if(b)b.classList.add('giu')});
- e.addEventListener('pointermove',v=>{if(g&&v.pointerId===g.id){const d=Math.max(0,v.clientY-g.y);if(d>12){if(g.b)g.b.classList.remove('giu');g.m=1}if(g.m)e.style.transform=`translateY(${d}px)`}});
- const su=v=>{if(!g||v.pointerId!==g.id)return;const q=g;g=null;if(q.b)q.b.classList.remove('giu');if(q.m){const d=v.clientY-q.y;if(d>60)return celGiu();e.style.transform='';return}if(v.type!='pointerup'||!q.b)return;suono('giu');q.b.dataset.i==null?celGiu():CELAPP[q.b.dataset.i][3]()};
+ e.addEventListener('pointerdown',v=>{v.preventDefault();audioOn();if(g)return;const b=v.target.closest('button');g={id:v.pointerId,x:v.clientX,y:v.clientY,b};try{e.setPointerCapture(v.pointerId)}catch(_){}if(b)b.classList.add('giu')});
+ e.addEventListener('pointermove',v=>{if(g&&v.pointerId===g.id){const d=Math.max(0,v.clientY-g.y),l=v.clientX-g.x;/* di lato si cambia pagina */if(!g.m&&!g.o&&Math.abs(l)>12&&Math.abs(l)>Math.abs(v.clientY-g.y)){g.o=1;if(g.b)g.b.classList.remove('giu')}if(g.o){const a=e.querySelector('.cea');a.scrollLeft=celP*a.clientWidth-l;return}if(d>12){if(g.b)g.b.classList.remove('giu');g.m=1}if(g.m)e.style.transform=`translateY(${d}px)`}});
+ const su=v=>{if(!g||v.pointerId!==g.id)return;const q=g;g=null;if(q.b)q.b.classList.remove('giu');if(q.o){const l=v.clientX-q.x;return celPag(celP+(v.type=='pointerup'&&Math.abs(l)>30?-Math.sign(l):0),1)}if(q.m){const d=v.clientY-q.y;if(d>60)return celGiu();e.style.transform='';return}if(v.type!='pointerup'||!q.b)return;suono('giu');if(q.b.dataset.p)return celPag(celP+1>=celNp()?0:celP+1,1);q.b.dataset.i==null?celGiu():CELAPP[q.b.dataset.i][3]()};
  e.addEventListener('pointerup',su);e.addEventListener('pointercancel',su);
  $('teh').onclick=()=>{chiudiTel();celCasa();tasti()}}
 /* il dito che ha toccato l'icona non deve premere anche ciò che compare lì sotto */
 let celTc=-1e9;addEventListener('click',e=>{if(performance.now()-celTc<340&&$('fin').contains(e.target)){e.stopImmediatePropagation();e.preventDefault()}},true);
 const celPuo=()=>(gpz?!caOc&&!vg:run&&(!mini||mini.t=='car')&&!gv&&!ab&&!tuA_&&!ron.st)&&$('fin').hidden&&$('mpa').hidden&&$('stra').hidden;
 let celM='',celMt=0;const celDi=t=>{celM=t;celMt=2.6;celUI(0)};
-function celCasa(){if(celA||!celPuo())return;if(telA)chiudiTel();celA=1;celMt=0;const e=$('cel');e.style.transform='';e.hidden=false;e.classList.remove('su');void e.offsetWidth;e.classList.add('su');celUI(0);if(ac&&sv.audio){nota(520,0,.05,.03);nota(780,.05,.06,.03)}}
+/* il telefono tiene sempre la sua forma: dodici icone per pagina, le altre di lato. Prima ogni app nuova lo allungava. Chi non è in CELO finisce in fondo */
+const CELO=['Messaggi','Missione','Camion','Mappa','Scopri','Stagione','Foto','Galleria','Mercato','Radio','Carriera','Strade','Sicurezza','Squadra','Video','Notifiche'];
+let celP=0;const celBt=()=>[...$('cel').querySelectorAll('.cea [data-i]')],celNp=()=>Math.ceil(celBt().length/12);
+function celOrdina(){const o=b=>{const i=CELO.indexOf(CELAPP[b.dataset.i][0]);return i<0?99:i};celBt().sort((a,b)=>o(a)-o(b)||a.dataset.i-b.dataset.i).forEach((b,i)=>{b.dataset.pg=i/12|0;b.style.gridArea=`${(i%12/3|0)+1} / ${(i/12|0)*3+i%3+1}`})}
+function celPag(p,l){celP=clamp(p,0,celNp()-1);const a=$('cel').querySelector('.cea');a.scrollTo({left:celP*a.clientWidth,behavior:l?'smooth':'instant'});celPunti()}
+/* i puntini: pieno la pagina che si vede, rosso se in un'altra c'è qualcosa di nuovo */
+function celPunti(){const e=$('cel').querySelector('.ced'),n=celNp(),N=celBt().filter(b=>!b.querySelector('em').hidden).map(b=>+b.dataset.pg),h=Array.from({length:n},(_,i)=>`<i class="${i==celP?'qui':N.includes(i)?'nuo':''}"></i>`).join('');e.hidden=n<2;if(e.innerHTML!==h)e.innerHTML=h}
+function celCasa(){if(celA||!celPuo())return;if(telA)chiudiTel();celA=1;celMt=0;const e=$('cel');e.style.transform='';e.hidden=false;e.classList.remove('su');void e.offsetWidth;e.classList.add('su');celOrdina();celPag(celP);celUI(0);if(ac&&sv.audio){nota(520,0,.05,.03);nota(780,.05,.06,.03)}}
 /* via dalla mano: una copia scende e sparisce, così il gioco è già libero */
-function celVola(e){const c=e.cloneNode(true);c.querySelectorAll('[id]').forEach(q=>q.removeAttribute('id'));c.removeAttribute('id');c.className=e.className.replace('su','')+' '+(e.id=='cel'?'celc':'')+' celv';const r=e.getBoundingClientRect();Object.assign(c.style,{position:'fixed',left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px',margin:0,right:'auto',bottom:'auto',transform:''});c.setAttribute('aria-hidden','true');document.body.append(c);const f=e.querySelector('.fo'),h=c.querySelector('.fo');if(f&&h)h.scrollTop=f.scrollTop;setTimeout(()=>c.remove(),260)}
-function celGiu(sub){if(celA!=1)return;celA=0;if(!sub)celVola($('cel'));$('cel').hidden=true}
+function celVola(e){const c=e.cloneNode(true);c.querySelectorAll('[id]').forEach(q=>q.removeAttribute('id'));c.removeAttribute('id');c.className=e.className.replace('su','')+' '+(e.id=='cel'?'celc':'')+' celv';const r=e.getBoundingClientRect();Object.assign(c.style,{position:'fixed',left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px',margin:0,right:'auto',bottom:'auto',transform:''});c.setAttribute('aria-hidden','true');document.body.append(c);const f=e.querySelector('.fo'),h=c.querySelector('.fo');if(f&&h)h.scrollTop=f.scrollTop;{const a=e.querySelector('.cea'),b=c.querySelector('.cea');if(a&&b)b.scrollLeft=a.scrollLeft}setTimeout(()=>c.remove(),260)}
+function celGiu(sub){if(celA!=1)return;celA=0;if(!sub)celVola($('cel'));celP=0;$('cel').hidden=true}
 /* apre una finestra di sempre come app */
 function celApri(f){if(celA!=1&&!celPuo())return;const g=()=>{celA=2;celIn=1;celTc=performance.now();document.body.classList.add('cel','cen');setTimeout(()=>document.body.classList.remove('cen'),330);try{f()}finally{celIn=0}};
   celA=0;$('cel').hidden=true;if(gpz)pzApri(g);else g();if($('fin').hidden)celFuori()}
@@ -6599,7 +6607,7 @@ function celPad(d){if(!celF)return pad(d);run=false;pad(d);if(celA==2&&!run)run=
 let celS='';function celUI(d){document.body.classList.toggle('contel',!!telA);const p=celA?.5+Math.abs(sv.giorno*7+tempo/60)%45/100:0;
   if(celA==2){const s=$('fin').querySelector('.ces');if(s)testo(s.firstChild,orario());return}if(celA!=1)return;if(!celPuo())return celGiu();
   const e=$('cel'),n=[nonL,mia||mis&&mis.pg<0&&!ermIo()?1:0,0,0,0,0,0,0,0];n[WKA]=wkNuove();n[seIx]=seBad();celMt=Math.max(0,celMt-d);testo(e.children[0].firstChild,orario());testo(e.children[1].firstChild,orario());testo(e.children[1].lastChild,celMt?celM:gpz?'Porto di Civitavecchia':'Turno '+nomeTurno(turT));
-  const k=n.join();if(k===celS)return;celS=k;e.querySelectorAll('em').forEach((m,i)=>{m.hidden=!n[i];m.textContent=i==1?'!':Math.min(n[i],99)})}
+  const k=n.join();if(k===celS)return;celS=k;e.querySelectorAll('em').forEach((m,i)=>{m.hidden=!n[i];m.textContent=i==1?'!':Math.min(n[i],99)});celPunti()}
 const celTasto=()=>celA==1?celGiu():celA==2?celMetti():celCasa();
 addEventListener('keydown',e=>{if(e.key=='Escape'&&celA&&!e.repeat){e.stopImmediatePropagation();celA==1?celGiu():celMetti()}},true);
 </script>
