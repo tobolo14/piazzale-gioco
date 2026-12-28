@@ -252,6 +252,7 @@ dl{margin:0 0 8px}dt{font-weight:800;color:var(--or);margin-top:9px}dd{margin:1p
 #tel:has(.rosso){box-shadow:0 0 0 2px #ff3b30,0 0 34px #ff3b30}
 .contel :is(#zona,#joy,#zona2,#joy2,#ruota,.az,#sta,#seg){visibility:hidden}
 @media (max-height:480px){#cel,.celc{width:262px}.cew{padding:0 0 5px}.cew b{display:none}#cel .ces{height:24px}#cel .ceh{height:24px}#cel .ceh::after{top:10px}.cea{gap:5px 4px}.cea span{width:43px;height:43px;border-radius:13px;margin-bottom:1px}.cea svg{width:27px;height:27px}#telo{display:none}#tel{height:calc(100vh - 20px - var(--sb));width:230px}.cel #fin{padding-top:8px}.cel .cet{height:100%;width:min(400px,52vw)}.cel #fin.scrive .cet{height:100%}}
+.avo{margin:0 0 14px;padding-left:22px;text-align:left;line-height:1.45;list-style:decimal}#fin .avo li{display:list-item;border:0;padding:4px 0}#fin .avo b{display:inline;font-weight:700}
 </style></head><body>
 <canvas id="gl"></canvas>
 <div id="zona"></div><div id="joy"><div id="knob"></div></div>
@@ -6973,6 +6974,45 @@ CELAPP.push(['Foto','#30363d','<path d="M3 9h6l2-4h10l2 4h6v18H3zm13 3a6 6 0 100
 {const a=CELAPP.at(-1),b=document.createElement('button');b.dataset.i=CELAPP.length-1;b.setAttribute('aria-label',a[0]);b.innerHTML=`<span style="--c:${a[1]}"><svg viewBox="0 0 32 32" aria-hidden="true">${a[2]}</svg><em hidden></em></span>${a[0]}`;$('cel').querySelector('.cea').append(b)}
 </script>
 <script>
+/* ===== NOTIFICHE VERE (solo sul sito) =====
+   Arrivano anche a gioco chiuso, quando un collega resta a secco e chiede la ghirba. Le manda il programma supabase_avvisi/index.ts; le mostra src_sito/sw.js.
+   Mai da sole: partono solo dal pulsante. Una ogni dieci minuti a testa, niente tra le 22 e le 7: i limiti li fa rispettare il programma, non il telefono.
+   Su iPhone funzionano solo se il gioco è stato aggiunto alla schermata Home (regola di Apple). La scelta resta sul telefono. */
+let avB=0,avL=null,avMand=0;const AVK='piazzale-avvisi';
+const avMem=()=>{try{return JSON.parse(localStorage.getItem(AVK))||{}}catch(e){return{}}},avSeg=o=>{try{localStorage.setItem(AVK,JSON.stringify(o))}catch(e){}};
+const avSito=()=>!!window.AVVISI_P,avPuo=()=>avSito()&&'serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window;
+const avMela=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1;
+const avSi=()=>avPuo()&&!!avMem().e&&Notification.permission=='granted';
+const avChiama=o=>window.AVVISI_P({nome:sv.nome,...o});
+const avScrivi=t=>{const e=$('avm');if(e)e.textContent=t};
+const avErr=r=>({notte:'Tra le 22 e le 7 le notifiche non partono.',attesa:`Ne hai mandata una da poco: riprova tra ${Math.max(1,Math.ceil((r&&r.s||60)/60))} min.`,nome:'Prima entra col tuo nome utente.',telefono:'Questo telefono non è riconosciuto: spegni e riaccendi le notifiche.',parola:'La parola d’ordine è cambiata: ricarica la pagina.'})[r&&r.err]||'Non riesco a collegarmi. Riprova tra poco.';
+/* iscrive questo telefono, o rinfresca l'iscrizione */
+async function avIscrivi(){const k=await avChiama({fa:'chiave'});if(!k||!k.k)throw k;const r=await navigator.serviceWorker.register('sw.js'),b=Uint8Array.from(atob(k.k.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));await navigator.serviceWorker.ready;
+  let s=await r.pushManager.getSubscription();const mia=s&&s.options.applicationServerKey&&new Uint8Array(s.options.applicationServerKey);
+  if(s&&(!mia||mia.length!=b.length||mia.some((v,i)=>v!=b[i]))){await s.unsubscribe();s=null}
+  s=s||await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b});const q=await avChiama({fa:'iscrivi',s:s.toJSON()});if(!q||!q.ok)throw q;avSeg({e:s.endpoint,n:sv.nome,t:Date.now()})}
+async function avAccendi(){if(avB)return;avB=1;try{avScrivi('Chiedo il permesso…');const p=await Notification.requestPermission();if(p!='granted')return avScrivi('Permesso negato. Si riattiva dalle impostazioni del telefono, alla voce Notifiche.');avScrivi('Un momento…');await avIscrivi();if($('avm'))avPagina('Fatto! Le notifiche sono accese.')}catch(e){avScrivi(avErr(e))}finally{avB=0}}
+async function avSpegni(){if(avB)return;avB=1;const m=avMem();avSeg({});try{const r=await navigator.serviceWorker.getRegistration(),s=r&&await r.pushManager.getSubscription();if(s)await s.unsubscribe();if(m.e)await avChiama({fa:'togli',e:m.e})}catch(e){}avB=0;if($('avm'))avPagina('Spente: non riceverai più niente.')}
+async function avProva(){if(avB)return;avB=1;avScrivi('Mando una prova…');try{const r=await avChiama({fa:'prova',e:avMem().e});avScrivi(r&&r.s>=200&&r.s<300?'Mandata: arriva tra pochi secondi. Puoi anche chiudere il gioco.':r&&r.err?avErr(r):'Il telefono non l’ha accettata: spegni e riaccendi le notifiche.')}catch(e){avScrivi(avErr(e))}avB=0}
+const AVT='<p>Se un collega resta senza gasolio e chiede la ghirba, ti arriva una notifica vera, anche a gioco chiuso.</p>';
+function avPagina(m=''){const az={on:avAccendi,off:avSpegni,pr:avProva};let c;
+  if(!avSito())c='<p>Funziona solo nel gioco aperto dal sito.</p>';
+  else if(!avPuo())c=avMela()?AVT+'<h3>Prima, su iPhone</h3><ol class="avo"><li>Apri il gioco con <b>Safari</b>.</li><li>Tocca <b>Condividi</b> (il quadrato con la freccia in su).</li><li>Scegli <b>Aggiungi alla schermata Home</b>.</li><li>Apri il gioco dalla nuova icona e torna qui.</li></ol><p>La prima volta dall’icona rientra con la parola d’ordine e lo stesso nome e codice. Serve iOS 16.4 o più recente.</p>':'<p>Questo browser non riceve notifiche. Su Android usa Chrome.</p>';
+  else if(!sv.nome)c=AVT+'<p>Prima entra col tuo nome utente dal menu iniziale.</p>';
+  else if(avSi())c=AVT+'<p><b>Accese su questo telefono.</b></p><button class="gr" data-a="pr">Mandami una prova</button><button data-a="off">Spegni le notifiche</button>';
+  else c=AVT+'<p>Al massimo una ogni dieci minuti da ogni collega, mai di notte. Le spegni quando vuoi.</p><button class="gr" data-a="on">Attiva notifiche</button>';
+  const tel=celA==2;if(tel)celIn=1;try{finestra(`<h2>Notifiche</h2>${c}<p id="avm" role="status">${m}</p><button data-a="ok">Chiudi</button>`,{...az,ok:riprendi})}finally{if(tel)celIn=0}}
+/* --- chi è a secco sceglie a chi mandarla --- */
+function avGhirba(){avL=null;if(!ghR)avMand=0;const altriIn=()=>[...altri.values()].some(a=>a.r);
+  const f=()=>{const n=altriIn();finestra(`<h2>Chi chiami?</h2><p>${n?'I colleghi in linea sono già avvisati. ':''}A chi ha acceso le notifiche arriva anche a gioco chiuso.</p>${avL?avL.length?`${avL.length>1?'<button class="gr" data-a="tu">Tutti</button>':''}${avL.map((x,i)=>`<button data-a="uno" data-n="${i}">${nomeOk(x.n)}</button>`).join('')}`:'<p>Nessun collega ha ancora acceso le notifiche. Si accendono dal telefono del gioco, app <b>Notifiche</b>.</p>':''}<p id="avm" role="status">${avL?'':'Cerco i colleghi…'}</p><button data-a="ok">${n?'Va bene così':'Chiudi'}</button>`,{tu:()=>va(null),uno:i=>va([avL[i].n]),ok:()=>{if(!altriIn()&&!avMand)ghR=0;riprendi()}})};
+  const va=async a=>{if(avB)return;avB=1;avScrivi('Mando…');try{const r=await avChiama({fa:'chiama',porto:gpz&&!gpz.den?1:0,a});if(r&&r.n>0){avMand=1;ghR=1;if($('avm'))riprendi();ghDi(`Notifica mandata a ${a?nomeOk(a[0]):r.n==1?'un collega':r.n+' colleghi'}. Resta qui e tieni aperto il gioco`,6);suono('fine')}else avScrivi(r&&r.err?avErr(r):'Non è arrivata a nessuno: chi scegli deve riaccendere le notifiche.')}catch(e){avScrivi(avErr(e))}avB=0};
+  const apri=()=>gpz?pzApri(f):(run=false,f());apri();avChiama({fa:'nomi'}).then(r=>{if(!$('avm'))return;if(!r||!r.l)return avScrivi(avErr(r));avL=r.l;f()}).catch(()=>avScrivi(avErr()))}
+/* una volta al giorno, o se cambia il nome, si rinfresca l'iscrizione: gli indirizzi dei telefoni scadono */
+setInterval(()=>{const m=avMem();if(!m.e||avB||!sv.nome||!avPuo()||Notification.permission!='granted'||m.n===sv.nome&&Date.now()-m.t<864e5)return;avB=1;avSeg({...m,n:sv.nome,t:Date.now()-828e5});avIscrivi().catch(()=>{}).finally(()=>avB=0)},2e4);
+if(avSito()){CELAPP.push(['Notifiche','#c2453a','<path d="M16 3a8 8 0 00-8 8v6l-3 5h22l-3-5v-6a8 8 0 00-8-8zm-4 21a4 4 0 008 0z"/>',()=>celApri(()=>avPagina())]);
+  const a=CELAPP.at(-1),b=document.createElement('button');b.dataset.i=CELAPP.length-1;b.setAttribute('aria-label',a[0]);b.innerHTML=`<span style="--c:${a[1]}"><svg viewBox="0 0 32 32" aria-hidden="true">${a[2]}</svg><em hidden></em></span>${a[0]}`;$('cel').querySelector('.cea').append(b)}
+</script>
+<script>
 /* ===== FORTE MICHELANGELO =====
    Rifatto guardando foto pubbliche (Comune di Civitavecchia, castelli.com, Port Mobility): nel gioco non c'è nessuna foto.
    Misure: pianta vera da OpenStreetMap; torrioni da 21 m e mastio a otto lati da 12 m, alto oltre 23 m (sito del Comune). Le altre altezze sono ricavate dalle foto.
@@ -8607,7 +8647,9 @@ const GHP=38,GHT=4;let ghR=0,ghP=0,ghA=-1,ghN=0,ghV=null,ghNav=0,ghAv={};
 const ghK=()=>pt&&pt.pi?null:cbK(),ghIoP=()=>gpz?gnP(pt&&pt.pi?pt.pi.x:gpz.x,pt&&pt.pi?pt.pi.z:gpz.z):[VE[cur].x,VE[cur].z],ghSu=a=>a.po?gnP(a.po.x,a.po.z):[a.x,a.z];
 const ghSecco=()=>{const k=ghK();return!!k&&!mini&&cbDi(k)<=4},ghChi=()=>[...altri.values()].filter(a=>a.r&&a.gh&&a.gh[0]);
 const ghDi=(t,s=4)=>gpz?pzDi(t,s):say(t,s);
-function ghChiedi(){if(ghR)return ghDi(ghStato(),3);if(![...altri.values()].some(a=>a.r))return ghDi('Nessun collega in linea: va’ piano fino alla pompa verde',4);ghR=1;suono('clacson');vibra(30);ghDi('Richiesta mandata: chi può va alla pompa e ti porta la ghirba. Resta dove sei',5)}
+/* qualcuno sta già arrivando con la ghirba */
+const ghArr=()=>[...altri.values()].some(a=>a.r&&a.gh&&a.gh[1]);
+function ghChiedi(){if(ghR&&(!avSito()||ghArr()))return ghDi(ghStato(),3);const in_=[...altri.values()].some(a=>a.r);if(avSito()&&sv.nome){if(in_&&!ghR){ghR=1;suono('clacson')}return avGhirba()}if(!in_)return ghDi('Nessun collega in linea: va’ piano fino alla pompa verde',4);ghR=1;suono('clacson');vibra(30);ghDi('Richiesta mandata: chi può va alla pompa e ti porta la ghirba. Resta dove sei',5)}
 /* chi mi sta portando la ghirba, e quanto manca */
 function ghStato(){const p=ghIoP(),a=[...altri.values()].find(a=>a.r&&a.gh&&a.gh[1]);if(!a)return'Ghirba richiesta: aspetto un collega';const q=ghSu(a),m=Math.round(D(...q,...p)/10)*10;return m<15?`${PGN[a.pg]} è qui con la ghirba`:`${PGN[a.pg]} arriva con la ghirba, ${m<950?m+' m':(m/1e3).toFixed(1).replace('.',',')+' km'}`}
 /* il collega a secco più vicino a portata di ghirba */
@@ -8617,7 +8659,7 @@ function ghVersa(){const a=ghVic();if(!a)return;ghV={pg:a.pg,t:0};suono('giu');g
 /* pulsante del piazzale */
 function azGh(){if(gpz||!run||mini)return null;if(ghV)return[`Verso… ${Math.round(ghV.t/GHT*100)}%`,()=>{}];const a=ghVic();if(a)return['Versa la ghirba a '+PGN[a.pg],ghVersa];if(cur==3&&!ghP&&!pe.o&&!pe.co&&!pe.pl&&!pe.nas&&ghChi().length&&D(pe.x,pe.z,...CBC)<4.6)return['Prendi la ghirba',ghPrendi];if(ghP&&cur==3&&!ghChi().length&&D(pe.x,pe.z,...CBC)<4.6)return['Riponi la ghirba',()=>{ghP=0;suono('giu')}];if(cur<3&&ghSecco()&&!cbTiro()&&!cbS)return[ghR?'Ghirba richiesta':'Chiedi la ghirba',ghChiedi];return null}
 /* lo stesso nel porto, sul pulsante in più */
-const ghTesto=()=>{if(!gpz||caOc||vg||rfS||cbS)return'';if(ghV)return'Verso…';if(ghVic())return'Versa la ghirba';return ghSecco()&&!(gpz.den&&cbTiro())?ghR?'':'Chiedi la ghirba':''};
+const ghTesto=()=>{if(!gpz||caOc||vg||rfS||cbS)return'';if(ghV)return'Verso…';if(ghVic())return'Versa la ghirba';return ghSecco()&&!(gpz.den&&cbTiro())?ghR&&(!avSito()||ghArr())?'':'Chiedi la ghirba':''};
 const ghTocca=()=>{if(ghV)return;ghVic()?ghVersa():ghSecco()&&ghChiedi()};
 const ghRiga=()=>{if(!gpz)return'';if(ghV)return`Verso il gasolio: ${Math.round(ghV.t/GHT*100)}%`;if(ghR&&ghSecco())return ghStato();if(ghP){const a=ghChi()[0];return a?gpz.dest?'':`Ghirba per ${PGN[a.pg]}: fermati vicino a lui`:'Hai la ghirba piena'}return''};
 function ghPasso(d){if(!inTurno){ghR=ghP=0;ghV=null;return}if(ghR&&!ghSecco())ghR=0;

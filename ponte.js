@@ -17,6 +17,8 @@ async function entra(){if(!parola)return chiedi('');for(let n=0;;n++){try{if(awa
 if(document.body)entra();else addEventListener('DOMContentLoaded',entra);
 /* --- archivio --- */
 const db={doc:p=>{const k=String(p).split('/').pop();return{get:async()=>{const d=await rpc('pz_leggi',{k});return{exists:!!d,data:()=>d||undefined,metadata:{fromCache:false}}},set:async o=>{if(await rpc('pz_scrivi',{k,t:String(o.t),a:Math.round(+o.a||0)},1)!==true)throw{code:'rifiutato'}}}}};
+/* --- notifiche vere: il programma "avvisi" su Supabase --- */
+window.AVVISI_P=async o=>{await dentro;const c=new AbortController(),x=setTimeout(()=>c.abort(),15e3);try{const r=await fetch(U+'/functions/v1/avvisi',{method:'POST',headers:{apikey:K,'Content-Type':'application/json'},body:JSON.stringify({p:parola,...o}),signal:c.signal});return await r.json()}finally{clearTimeout(x)}};
 /* --- stanza --- */
 const ab='abcdefghijklmnopqrstuvwxyz0123456789',io=[...crypto.getRandomValues(new Uint8Array(12))].map(b=>ab[b%36]).join(''),pres={},G=new Map(),ora=()=>performance.now();
 const ICE={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}]};
