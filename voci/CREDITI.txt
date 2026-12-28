@@ -1,0 +1,1 @@
+Voci sintetiche create con Kokoro-82M (Apache 2.0), https://huggingface.co/hexgrad/Kokoro-82M
