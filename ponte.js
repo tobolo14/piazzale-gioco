@@ -19,6 +19,7 @@ if(document.body)entra();else addEventListener('DOMContentLoaded',entra);
 const db={doc:p=>{const k=String(p).split('/').pop();return{get:async()=>{const d=await rpc('pz_leggi',{k});return{exists:!!d,data:()=>d||undefined,metadata:{fromCache:false}}},set:async o=>{if(await rpc('pz_scrivi',{k,t:String(o.t),a:Math.round(+o.a||0)},1)!==true)throw{code:'rifiutato'}}}}};
 /* --- notifiche vere: il programma "avvisi" su Supabase --- */
 window.MERCATO_P=async o=>{await dentro;return rpc('pz_mercato',o,1)};
+window.INGRESSO_P=async o=>{await dentro;return rpc('pz_ingresso',o)};
 window.FOTO_P=async o=>{await dentro;return rpc('pz_foto',o)};
 window.AVVISI_P=async o=>{await dentro;const c=new AbortController(),x=setTimeout(()=>c.abort(),15e3);try{const r=await fetch(U+'/functions/v1/avvisi',{method:'POST',headers:{apikey:K,'Content-Type':'application/json'},body:JSON.stringify({p:parola,...o}),signal:c.signal});return await r.json()}finally{clearTimeout(x)}};
 /* --- stanza --- */
