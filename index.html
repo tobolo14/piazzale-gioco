@@ -2612,7 +2612,9 @@ function mestiere(o,d){if(o.va){const m=o.va;if(D(o.x,o.z,m.x,m.z)<(m.pr||2.9)||
   if(!o.c&&stk+gir.length<PMAX_&&ped.length){const l=ped.filter(p=>!op.some(w=>w.pd&&w.pd.p===p));if(l.length&&!op.some(w=>w.pd)){o.pd={f:0,p:l[0]};return}}
   if(A&&!o.sb&&Math.random()<d*.05){o.sb=2.4;if(vicino)bolla(o,pick(['Era di là?','Aspè...','Ah no, di qua']),'ciao',2,2.2)}
   if(o.sb>0){o.sb-=d;vai(o,o.x+Math.sin(o.h+(o.sb>2.2?3.1:0))*2,o.z+Math.cos(o.h+(o.sb>2.2?3.1:0))*2,ve,d);if(o.sb<=0)o.sb=0;return}
-  if(!o.c){if(vai(o,MISTI[0]+1.6+n*.9,MISTI[1]-1.6+n*2.6,ve,d)&&CAS[4].mucchio>=150){o.c=CAS[(Math.random()*3)|0];CAS[4].mucchio-=150;o.t=1.4}}
+  /* il quarto posto (Gabriele) sta dall'altro lato del mucchio: in fila con gli altri cadeva dentro la catasta delle pedane */
+  const mp=n>2?[MISTI[0]+.6,MISTI[1]+3.7]:[MISTI[0]+1.6+n*.9,MISTI[1]-1.6+n*2.6];
+  if(!o.c){if(vai(o,mp[0],mp[1],ve,d)&&CAS[4].mucchio>=150){o.c=CAS[(Math.random()*3)|0];CAS[4].mucchio-=150;o.t=1.4}}
   else{const p=along(o.c.g,o.c.h+(n-1)*.8,3.4);if(vai(o,p[0],p[1],ve+.1,d)){o.c.mucchio=Math.min(4200,o.c.mucchio+150);o.c=null;o.t=.8}}}
 
 /* --- camion: seguono un percorso, si fermano se hai un mezzo davanti --- */
@@ -4948,7 +4950,9 @@ function paStrada(x0,z0,x1,z1){const A=paGriglia(),a=paLib(A,x0,z0),b=paLib(A,x1
   paD[a]=0;paP[a]=-1;put(0,a);let ok=false;while(H.length){const[c,q]=get();if(q===b){ok=true;break}const x=q%PW,z=q/PW|0,g=paD[q];if(c>g+Math.hypot(x-bx,z-bz)+.01)continue;for(let v=-1;v<2;v++)for(let u=-1;u<2;u++){if(!u&&!v)continue;const i=x+u,j=z+v;if(i<0||j<0||i>=PW||j>=PH)continue;const n=j*PW+i;if(A[n]||u&&v&&(A[z*PW+i]||A[j*PW+x]))continue;const w=g+(u&&v?1.4142:1);if(w<paD[n]-1e-4){paD[n]=w;paP[n]=q;put(w+Math.hypot(i-bx,j-bz),n)}}}
   if(!ok)return null;const L=[];for(let q=b;q>=0;q=paP[q])L.push([PX0+q%PW*PC,PZ0+(q/PW|0)*PC]);L.reverse();const R=[];let i=0;while(i<L.length-1){let k=Math.min(L.length-1,i+60);while(k>i+1&&!paRetta(A,...L[i],...L[k]))k--;R.push(L[k]);i=k}return R}
 /* un passo verso il punto: true quando ci è arrivato, o quando più vicino di così non si può */
-function vai(o,x,z,v,d){const l=Math.hypot(x-o.x,z-o.z);let p=o.pp;if(l<.25){o.pp=null;return true}
+/* la meta è dentro un ostacolo (una catasta appena fatta, un oggetto posato lì): si va nel punto libero più vicino. Si ricontrolla ogni secondo */
+function vaiLibero(o,x,z){let q=o.pl_;if(!q||q.x!==x||q.z!==z||T-q.t>1||T<q.t){const d=OBSP.some(w=>{const e=fuori(x,z,.3,w);return e&&Math.hypot(e[0],e[1])>.05});q=o.pl_={x,z,t:T,g:null};if(d){const A=paGriglia(),k=paLib(A,x,z,6);if(k>=0)q.g=[PX0+k%PW*PC,PZ0+(k/PW|0)*PC]}}return q.g||[x,z]}
+function vai(o,x,z,v,d){if(D(o.x,o.z,x,z)<9)[x,z]=vaiLibero(o,x,z);const l=Math.hypot(x-o.x,z-o.z);let p=o.pp;if(l<.25){o.pp=null;return true}
   if(!p||D(p.x,p.z,x,z)>.9){const vec=p;p=o.pp={x,z,L:vec&&vec.L&&D(vec.x,vec.z,x,z)<5?vec.L:null,b:l,w:0,n:0,c:l>1.6?1:0,att:0}}
   if(p.att>0)p.att-=d;
   /* serve la strada: la retta è chiusa, o non si avanza da un po' */
