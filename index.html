@@ -6960,6 +6960,15 @@ let batH=60;
 function batSalta(t,da){batH=batHz();const p=1e3/batH;return t-da<p-Math.min(6,p*.36)}
 function batCambia(){sv.bat=(batM()+1)%3;sv.auq=null;salva();grafica();seE('bat')}
 const batNome=()=>'Batteria: '+BATN[batM()];
+/* ===== IN COMPAGNIA (29/12): ogni quanto si manda la propria posizione, in millesimi =====
+   Prima undici volte al secondo sempre. Adesso piene solo se qualcuno vicino può vedermi muovere o se facciamo qualcosa insieme; chat, gesti e azioni partono comunque subito.
+   Chi tiene avanti il piazzale non scende mai sotto gli otto invii se un collega è lì: glieli muove lui, colleghi e camion. */
+let batU=null;const BATI=['mq','ft','y','q','nd','ab','gh','ru','tw','u','j','z'],batVivo=v=>Array.isArray(v)?v.some(x=>x):!!v;
+function batInvio(){if(batM()==2)return 90;if(!altri.size)return 400;if(coda.length||gesto.t>0||mini||foA||batU&&BATI.some(k=>batVivo(batU[k])))return 90;
+  let qui=0,vic=0;for(const a of altri.values()){if(!a.r)continue;const p=a.po;if(gpz?!p:p)continue;qui=1;if(gpz?D(p.x,p.z,gpz.x,gpz.z)<150:D(a.x,a.z,VE[cur].x,VE[cur].z)<45)vic=1}
+  const mosso=batMosso()||!!(H.su||H.giu||H.gsu||H.ggiu||jx||jy);if(vic&&mosso&&(run||gpz))return 90;
+  /* un collega nel piazzale che porto avanti io, anche se sto nel porto */if(!ospite&&inTurno&&[...altri.values()].some(a=>a.r&&!a.po))return 125;
+  return qui?250:500}
 </script>
 <script>
 /* ===== COMANDI, SCHERMATE, MULTIPLAYER, CICLO ===== */
@@ -7102,11 +7111,11 @@ function sincronizza(t,d){sincT=performance.now();prossimita(d);garaHud(d);pvHud
   /* quello che guido io, o un collega del computer sul telefono che fa da capofila */
   const id=inTurno&&cur<3&&!gv?idm(VE[cur]):'';if(id){if(id!==ultM&&tav[id]&&tav[id].mio)tav[id].n++;reclama(id,1,Math.max(0,sv.pg))}ultM=id;
   for(const q of IDM){const w=tav[q],v=mezzo(q);if(q===id||!v)continue;const npc=capofila&&(run||insieme())&&(v===mulo.p?mulo.drv.pg:v===ra&&verde.o?verde.o.pg:v.i==1&&v.col==1&&v!==ra&&ant.su&&!antVia()?6:null);if(npc!=null&&npc!==false){if(!w||w.d!=1||w.mio)reclama(q,2,npc)}else if(w&&w.mio)w.d=0}
-  if(inTurno)uscT=t;if(t-mpT>90){const cp=inTurno&&!finito&&!ospite&&altri.size>0;mpT=t;const s={v:gv?3:cur,nm:sv.nome,p:Math.max(0,sv.pg),cp:(sv.pg==11&&sv.cap?1:0)|(sv.nat?2:0)|(sv.ves<<2),pa:inviaPa(),mq:inviaLq(),rz:inviaRs(),aq:aqInvia(),gh:ghInvia(),ai:aiInvia(),lt:ltRete(),ft:foRete(),ry:inviaRy(),oc:guMis()?1:0,cb:cbInvia(),co:[coN,coP],r:inTurno&&!finito?1:0,g:run?1:0,m:id,j:gesto.t>0?[gesto.k,gesto.i,gesto.n]:0,f:[pe.x,pe.z,pe.h,pe.y||0].map(q2),s:pe.nas?pe.nas.i+1:0,l:pe.co?2:pe.pl?1:0,e:Math.round(euro),c:chatU,q:inviaGara(),y:inviaPv(),b:++batti,V:VERS,h:ospite,oz:ozio>sogliaOz()&&!ermVia_()?1:0,ri:ritardo,ab:inviaAb(),cr:inviaCar(),k2:mu.cosa&&mu.cosa.pz||0,u:mini&&mini.t=='car'?1:mini&&mini.t=='ped'?2:inDoc()?3:0,rk,ru:inviaFurto(),tu:inviaTu(),fi:inviaFi(),nd:inviaNd(),fm:fio.on?1:0,po:pzInvia(),tw:twInvia(),pf:sv.sz&&sv.sz.fm||0,gt:gtInvia(),ps:psInvia(),t:{}};if(cp&&leggero<=0)s.w=pacca(fotografa());else if(ospite&&coda.length)s.z=pacca(inviaCoda());leggero--;
+  if(inTurno)uscT=t;if(t-mpT>batInvio()){const cp=inTurno&&!finito&&!ospite&&altri.size>0;mpT=t;const s={v:gv?3:cur,nm:sv.nome,p:Math.max(0,sv.pg),cp:(sv.pg==11&&sv.cap?1:0)|(sv.nat?2:0)|(sv.ves<<2),pa:inviaPa(),mq:inviaLq(),rz:inviaRs(),aq:aqInvia(),gh:ghInvia(),ai:aiInvia(),lt:ltRete(),ft:foRete(),ry:inviaRy(),oc:guMis()?1:0,cb:cbInvia(),co:[coN,coP],r:inTurno&&!finito?1:0,g:run?1:0,m:id,j:gesto.t>0?[gesto.k,gesto.i,gesto.n]:0,f:[pe.x,pe.z,pe.h,pe.y||0].map(q2),s:pe.nas?pe.nas.i+1:0,l:pe.co?2:pe.pl?1:0,e:Math.round(euro),c:chatU,q:inviaGara(),y:inviaPv(),b:++batti,V:VERS,h:ospite,oz:ozio>sogliaOz()&&!ermVia_()?1:0,ri:ritardo,ab:inviaAb(),cr:inviaCar(),k2:mu.cosa&&mu.cosa.pz||0,u:mini&&mini.t=='car'?1:mini&&mini.t=='ped'?2:inDoc()?3:0,rk,ru:inviaFurto(),tu:inviaTu(),fi:inviaFi(),nd:inviaNd(),fm:fio.on?1:0,po:pzInvia(),tw:twInvia(),pf:sv.sz&&sv.sz.fm||0,gt:gtInvia(),ps:psInvia(),t:{}};if(cp&&leggero<=0)s.w=pacca(fotografa());else if(ospite&&coda.length)s.z=pacca(inviaCoda());leggero--;
     for(const q of IDM){const w=tav[q],v=mezzo(q);if(!w||!v)continue;if(w.mio)w.p=statoM(v);if(w.p&&(inTurno||t-uscT<4e3))s.t[q]=[w.n,w.mio?1:0,w.d|0,w.pg|0,...w.p]}
     {const k=inviaCose();if(leggero<0&&k.length&&peso(s)+peso(k)<(pacchi.length?2300:3250))s.k=pacca(k)}
     /* se la pagina rifiuta il pacchetto, il successivo parte leggero: così gli altri ti vedono comunque */
-    const pulito=JSON.parse(JSON.stringify(s));room.presence({g:pulito}).then(()=>{if(mpS=='ok')mpE='';rifN=0},e=>{mpE=e&&e.code||'errore';mpM=String(e&&e.message||'').slice(0,120);rifN++;tettoW=Math.max(700,tettoW*.75);if(rifN<40){leggero=1;mpT=0}})}
+    batU=s;const pulito=JSON.parse(JSON.stringify(s));room.presence({g:pulito}).then(()=>{if(mpS=='ok')mpE='';rifN=0},e=>{mpE=e&&e.code||'errore';mpM=String(e&&e.message||'').slice(0,120);rifN++;tettoW=Math.max(700,tettoW*.75);if(rifN<40){leggero=1;mpT=0}})}
   sulla=0;conDati=0;vecchi=0;for(const p of P)if(!p.sameTab&&p.kind!='agent'){sulla++;const g=p.presence&&p.presence.g;if(g){conDati++;if(g.V!==VERS)vecchi++}}
   const vivi=new Set();
   for(const p of P){const s=p.presence&&p.presence.g;if(p.sameTab||p.kind=='agent'||!s||!Array.isArray(s.f)||!s.t||typeof s.t!='object')continue;vivi.add(p.peer);
