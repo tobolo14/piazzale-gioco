@@ -386,11 +386,11 @@ g:[[-0.955,2.149,1.485,0.79],[1.605,2.778,2.351,0.35],[0.851,2.03,-0.625,0.5],[-
    Quelli che cambiano i materiali sono pezzi dello shader accesi con #define: a ogni scelta si prepara il programma giusto (fxProg).
    Quelli che lavorano sull'immagine finita sono passaggi in più (fxPrima, fxDopo), chiamati da render in engine.js.
    Se il telefono fatica si spengono da soli, prima i più pesanti (fxR), poi scatta la vecchia riduzione di livGL. */
-const FXL=[['sky','Cielo vero','Nuvole fotografate, che danno anche luce alla scena',1],['rif','Riflessi nelle pozze','Nell’acqua a terra si specchia il piazzale',3],['sof','Ombre morbide','Nette vicino agli oggetti, sfumate lontano',2],['vol','Luce nell’aria','Raggi e pulviscolo verso il sole',3],['nor','Rilievo','Cemento e lamiere non più lisci',1],['rou','Lucido e opaco','Ogni superficie riflette a modo suo',1],['noi','Usura e macchie','Ruggine, sporco e chiazze di umido',1],['ao','Ombre negli angoli','Più scuro sotto i mezzi e tra i cassoni',2],['pel','Pelle e stoffe','La luce entra un poco e ammorbidisce',1],['par','Polvere e fumo','Sbuffi illuminati dal sole',2],['mot','Scia del movimento','Lo sfondo si muove quando corri',2],['col','Colori da film','Ombre fredde, luci calde, più contrasto',1],['nev','Neve che cade','I fiocchi nell’aria, solo d’inverno',1],
+const FXL=[['sky','Cielo vero','Nuvole fotografate, che danno anche luce alla scena',1],['rif','Riflessi nelle pozze','Nell’acqua a terra si specchia il piazzale',3],['sof','Ombre morbide','Nette vicino agli oggetti, sfumate lontano',2],['vol','Luce nell’aria','Raggi e pulviscolo verso il sole',3],['nor','Rilievo','Cemento e lamiere non più lisci',1],['rou','Lucido e opaco','Ogni superficie riflette a modo suo',1],['noi','Usura e macchie','Ruggine, sporco e chiazze di umido',1],['ao','Ombre negli angoli','Più scuro sotto i mezzi e tra i cassoni',2],['pel','Pelle e stoffe','La luce entra un poco e ammorbidisce',1],['par','Polvere e fumo','Sbuffi illuminati dal sole',2],['mot','Scia del movimento','Lo sfondo si muove quando corri',2],['col','Colori da film','Ombre fredde, luci calde, più contrasto',1],['ven','Vento','Foglie, palme e bandiere si muovono, a folate',1],['nev','Neve che cade','I fiocchi nell’aria, solo d’inverno',1],
  ['pbr','Materiali fotografati','Asfalto, legno, muri e terra con colore, rilievo e lucidità presi da foto vere',2],['sca','Alberi e scogli veri','Fatti da scansioni di rocce e alberi veri',2],['cla','Vernice lucida','Il trasparente sopra la vernice di mezzi e auto',1],['neb','Nebbia','Banchi che si muovono, fitti all’alba e leggeri di giorno',2]];
 let fxOff={},fxR=0,fxNo=0; // spenti da chi gioca; quanto ha ridotto il gioco da solo (0, 1, 2); 1 = tutto spento per forza
 /* un effetto vale se è scelto, se il telefono regge e se la grafica non è già ridotta */
-const fxVa=k=>{if(fxNo||fxOff[k]||tonO&&k!='ao')return false;const p=FXL.find(f=>f[0]==k)[3];if(GL_>2)return k=='col';if(GL_>0)return p==1;return p<4-fxR},fxPesanti=()=>!tonO&&!fxNo&&!GL_&&FXL.some(f=>f[3]>1&&!fxOff[f[0]]&&f[3]<4-fxR);
+const fxVa=k=>{if(fxNo||fxOff[k]||tonO&&k!='ao'&&k!='ven')return false;const p=FXL.find(f=>f[0]==k)[3];if(GL_>2)return k=='col';if(GL_>0)return p==1;return p<4-fxR},fxPesanti=()=>!tonO&&!fxNo&&!GL_&&FXL.some(f=>f[3]>1&&!fxOff[f[0]]&&f[3]<4-fxR);
 const fxZ=()=>['ao','vol','par','mot','neb'].some(fxVa)?1:0;
 /* --- pezzi di shader --- */
 const FX_CIELO=`
@@ -712,7 +712,7 @@ const norm=v=>{const l=Math.hypot(...v)||1;return[v[0]/l,v[1]/l,v[2]/l]},cross=(
 function look(e,t,up=[0,1,0]){const z=norm([e[0]-t[0],e[1]-t[1],e[2]-t[2]]),x=norm(cross(up,z)),y=cross(z,x);return new Float32Array([x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dot(x,e),-dot(y,e),-dot(z,e),1])}
 
 /* --- materiali --- */
-const K={METAL:0,GROUND:1,WOOD:2,MATTE:3,FABRIC:4,RUST:5,WINDOWS:6,WATER:7,LABEL:8,LINE:9,DIRT:10,GLOW:11,HILL:12,MUD:13,BLOB:16,GLASS:17,CORR:18,RING:19,MURO:20,VERN:21,PELLE:22,TINTA:23,NEON:24,FOTO:35,ASFALTO:36,PRATO:37,FOGLIE:38,VETRATA:39,RETE:40,PIETRA:41,TEGOLE:42,MATTONE:43,SAMPIETRI:44,BAGNATO:45,POLVERE:46,TERRA:47,LUCI:48,NEVE:49,SCAN:50,FRONDA:51};
+const K={METAL:0,GROUND:1,WOOD:2,MATTE:3,FABRIC:4,RUST:5,WINDOWS:6,WATER:7,LABEL:8,LINE:9,DIRT:10,GLOW:11,HILL:12,MUD:13,BLOB:16,GLASS:17,CORR:18,RING:19,MURO:20,VERN:21,PELLE:22,TINTA:23,NEON:24,FOTO:35,ASFALTO:36,PRATO:37,FOGLIE:38,VETRATA:39,RETE:40,PIETRA:41,TEGOLE:42,MATTONE:43,SAMPIETRI:44,BAGNATO:45,POLVERE:46,TERRA:47,LUCI:48,NEVE:49,SCAN:50,FRONDA:51,BAND:52};
 const lin=h=>[h>>16&255,h>>8&255,h&255].map(v=>Math.pow(v/255,2.2));
 
 /* --- costruttore di modelli: tutto in un'unica mesh con colore e materiale per vertice --- */
@@ -813,9 +813,15 @@ float h=max(d.y,0.);float s=max(dot(d,SUN),0.);float w=.5+.5*dot(normalize(vec3(
 vec3 sky(vec3 d){return nubi(mix(sky0(d),envL(d,1.),uFq),d);}
 #endif
 vec3 aces(vec3 x){x*=.82;return pow(clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.),vec3(1./2.2));}`;
-const VS=`layout(location=0)in vec3 aP;layout(location=1)in vec3 aN;layout(location=2)in vec3 aC;layout(location=3)in vec3 aM;layout(location=4)in vec3 aU;layout(location=5)in mat4 aI;
+/* vento (vento.js): uVn = direzione, forza, tempo. aU delle bandiere = distanza dall'asta e verso in cui sventolano; le palme (me 8) si piegano verso la punta */
+const VEN_=`uniform vec4 uVn;vec3 ven(vec3 w,float y,vec3 m,vec3 u){int k=int(m.z+.5);if(uVn.z<=0.||k!=38&&k!=51&&k!=52)return vec3(0.);float t=uVn.w,s=uVn.z;
+ if(k==52){float f=t*(4.5+2.)-u.x*3.4+w.y*.35;return vec3(sin(u.y),0.,cos(u.y))*(sin(f)*.15+sin(f*1.7+1.)*.05)*min(u.x,1.6)*(.35+.65*s)+vec3(0.,-.10*u.x*(1.-s),0.);}
+ float f=t*1.25-dot(w.xz,uVn.xy)*.22,g=.55+.45*sin(f)+.2*sin(f*2.3+1.),h=k==51&&m.y>7.5?.50*(1.-u.y)*(1.-u.y):.035+.026*min(y,9.);vec3 r=vec3(uVn.x,-.12,uVn.y)*g*h*s;
+ float q=(k==51?.030:.012)*(.25+s);return r+q*vec3(sin(t*6.1+dot(w,vec3(5.1,3.7,4.3))),.7*sin(t*7.3+dot(w,vec3(3.3,4.9,2.7))),cos(t*5.3+dot(w,vec3(4.1,2.9,5.7))));}
+`;
+const VS=`${VEN_}layout(location=0)in vec3 aP;layout(location=1)in vec3 aN;layout(location=2)in vec3 aC;layout(location=3)in vec3 aM;layout(location=4)in vec3 aU;layout(location=5)in mat4 aI;
 uniform mat4 uVP;uniform mat4 uSM;out vec3 vW,vL,vN,vNL,vC;out vec4 vS;out vec3 vU;out vec2 vM;flat out int vK;flat out vec2 vT;
-void main(){vec4 q=vec4(aP,1.);mat4 I=aI;vT=I[0][3]==0.?vec2(I[1][3],I[2][3]):vec2(0.);float kb=I[0][3],kp=I[1][3];I[0][3]=0.;I[1][3]=0.;I[2][3]=0.;vec2 cs=vec2(1.,0.);if(kb!=0.){float t=kb*smoothstep(kp+.07,kp-.07,aP.y);cs=vec2(cos(t),sin(t));vec2 v=q.yz-vec2(kp,0.);q.yz=vec2(kp,0.)+vec2(v.x*cs.x-v.y*cs.y,v.x*cs.y+v.y*cs.x);}vec4 w=I*q;vW=w.xyz;vL=aP;vNL=aN;vec3 nn=aN;nn.yz=vec2(aN.y*cs.x-aN.z*cs.y,aN.y*cs.y+aN.z*cs.x);vN=mat3(I)*nn;vC=aC;vM=aM.xy;vK=int(aM.z+.5);vU=aU;vS=uSM*w;gl_Position=uVP*w;}`;
+void main(){vec4 q=vec4(aP,1.);mat4 I=aI;vT=I[0][3]==0.?vec2(I[1][3],I[2][3]):vec2(0.);float kb=I[0][3],kp=I[1][3];I[0][3]=0.;I[1][3]=0.;I[2][3]=0.;vec2 cs=vec2(1.,0.);if(kb!=0.){float t=kb*smoothstep(kp+.07,kp-.07,aP.y);cs=vec2(cos(t),sin(t));vec2 v=q.yz-vec2(kp,0.);q.yz=vec2(kp,0.)+vec2(v.x*cs.x-v.y*cs.y,v.x*cs.y+v.y*cs.x);}vec4 w=I*q;w.xyz+=ven(w.xyz,aP.y,aM,aU);vW=w.xyz;vL=aP;vNL=aN;vec3 nn=aN;nn.yz=vec2(aN.y*cs.x-aN.z*cs.y,aN.y*cs.y+aN.z*cs.x);vN=mat3(I)*nn;vC=aC;vM=aM.xy;vK=int(aM.z+.5);if(vK==52)vK=4;vU=aU;vS=uSM*w;gl_Position=uVP*w;}`;
 const FS=`in vec3 vW,vL,vN,vNL,vC;in vec4 vS;in vec3 vU;in vec2 vM;flat in int vK;flat in vec2 vT;out vec4 o;
 uniform sampler2D uN,uA;uniform sampler2DArray uT2;uniform sampler2DShadow uS;uniform mat4 uSM;uniform vec3 uE;uniform float uT;uniform vec2 uTx;uniform vec4 uLp[6];uniform float uLk;uniform vec3 uHp;uniform vec4 uHd;uniform sampler2D uIm;uniform vec4 uIt;
 ${SKY}${TON_FUN}${FX_FUN}${FX_OMBRA}float shadow(vec3 n){vec3 p=vS.xyz;vec2 e=abs(p.xy-.5);float f=smoothstep(.5,.44,max(e.x,e.y));if(f<=0.||p.z>1.)return 1.;/* il punto si scosta lungo la superficie, non verso il sole: braccia e gambe sottili fanno ombra senza sfarfallare */float nz=1.-max(dot(normalize(vN),SUN),0.);p+=mat3(uSM)*normalize(vN)*(.02+.05*nz);p.z-=.0003+.0002*nz;float s=0.;
@@ -1064,7 +1070,7 @@ ${FX_PELLE} if(fz>0.){float fr_=pow(1.-nv,3.);L+=(c*.55+.018)*fz*fr_*(amb*ao*1.3
  o=vec4(aces(L),al);}`;
 let rifai=1,AO_=1,P_MAIN=null,P_LEG=null,GL_=0,SMU=null; // GL_: 0 piena, 1 senza ombre di contatto, 2 bordi meno fini, 3 veloce
 const livGL=n=>{GL_=n;if(n>2&&!P_LEG&&!tonO)P_LEG=prog('invariant gl_Position;\n'+VS,'#define LEG\n'+FS);P_MAIN=tonScegli()||(n>2?P_LEG:fxProg());AO_=n?0:fxZ();SMU=null;rifai=2};
-const P_SH=prog(`invariant gl_Position;layout(location=0)in vec3 aP;layout(location=5)in mat4 aI;uniform mat4 uVP;void main(){vec4 q=vec4(aP,1.);mat4 I=aI;float kb=I[0][3],kp=I[1][3];I[0][3]=0.;I[1][3]=0.;I[2][3]=0.;vec2 cs=vec2(1.,0.);if(kb!=0.){float t=kb*smoothstep(kp+.07,kp-.07,aP.y);cs=vec2(cos(t),sin(t));vec2 v=q.yz-vec2(kp,0.);q.yz=vec2(kp,0.)+vec2(v.x*cs.x-v.y*cs.y,v.x*cs.y+v.y*cs.x);}gl_Position=uVP*(I*q);}`,`void main(){}`);
+const P_SH=prog(`invariant gl_Position;${VEN_}layout(location=0)in vec3 aP;layout(location=3)in vec3 aM;layout(location=4)in vec3 aU;layout(location=5)in mat4 aI;uniform mat4 uVP;void main(){vec4 q=vec4(aP,1.);mat4 I=aI;float kb=I[0][3],kp=I[1][3];I[0][3]=0.;I[1][3]=0.;I[2][3]=0.;vec2 cs=vec2(1.,0.);if(kb!=0.){float t=kb*smoothstep(kp+.07,kp-.07,aP.y);cs=vec2(cos(t),sin(t));vec2 v=q.yz-vec2(kp,0.);q.yz=vec2(kp,0.)+vec2(v.x*cs.x-v.y*cs.y,v.x*cs.y+v.y*cs.x);}vec4 w=I*q;w.xyz+=ven(w.xyz,aP.y,aM,aU);gl_Position=uVP*w;}`,`void main(){}`);
 const FULL=`out vec2 v;void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);v=p;gl_Position=vec4(p*2.-1.,.99999,1.);}`;
 const SKYF=`in vec2 v;out vec4 o;uniform mat3 uR;uniform vec2 uF;uniform float uT;uniform sampler2D uN;${SKY}
 void main(){vec2 p=(v*2.-1.)*uF;vec3 d=normalize(uR*vec3(p,-1.));
@@ -1150,7 +1156,7 @@ gl.bindVertexArray(PV);gl.bindBuffer(gl.ARRAY_BUFFER,PB);gl.bufferData(gl.ARRAY_
 const EMPTY=gl.createVertexArray();gl.bindVertexArray(null);
 /* p={x,y,z,vx,vy,vz,s,gs,c:[r,g,b],a,t,g} */
 function puff(p){if(parts.length>=PMAX)parts.shift();p.T=p.t;parts.push(p)}
-function stepParts(d){for(let i=parts.length;i--;){const p=parts[i];p.t-=d;if(p.t<=0){parts.splice(i,1);continue}p.vy-=(p.g||0)*d;p.x+=p.vx*d;p.y+=p.vy*d;p.z+=p.vz*d;if(p.y<.05&&p.g){p.y=.05;p.vy*=-.3;p.vx*=.6;p.vz*=.6}p.s+=(p.gs||0)*d}}
+function stepParts(d){for(let i=parts.length;i--;){const p=parts[i];p.t-=d;if(p.t<=0){parts.splice(i,1);continue}p.vy-=(p.g||0)*d;/* il vento porta via fumo e polvere */if(venK&&!p.g){const k=Math.min(1,d*.55);p.vx+=(VEND[0]*venK*2.4-p.vx)*k;p.vz+=(VEND[1]*venK*2.4-p.vz)*k}p.x+=p.vx*d;p.y+=p.vy*d;p.z+=p.vz*d;if(p.y<.05&&p.g){p.y=.05;p.vy*=-.3;p.vx*=.6;p.vz*=.6}p.s+=(p.gs||0)*d}}
 
 const CAM={e:[0,5,10],t:[0,0,0],fov:1.1,VP:null};
 function render(time,focus){
@@ -1162,13 +1168,13 @@ function render(time,focus){
   const R=33,L=look([SUN[0]*70,SUN[1]*70,SUN[2]*70],[0,0,0]),st=2*R/SHN;let lx=L[0]*focus[0]+L[8]*focus[1],ly=L[1]*focus[0]+L[9]*focus[1];lx=Math.round(lx/st)*st;ly=Math.round(ly/st)*st;
   const zc=L[2]*focus[0]+L[10]*focus[1],O=new Float32Array([1/R,0,0,0,0,1/R,0,0,0,0,-1/75,0,-lx/R,-ly/R,(zc-70)/75,1]),SM=SMU=mul(O,L); // a ogni fotogramma: saltarne qualcuno faceva tremare le ombre di chi si muove
   gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.disable(gl.BLEND);
-  gl.bindFramebuffer(gl.FRAMEBUFFER,FB_SH);gl.viewport(0,0,SHN,SHN);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.disable(gl.BLEND);gl.clear(gl.DEPTH_BUFFER_BIT);gl.useProgram(P_SH.p);gl.uniformMatrix4fv(P_SH.u.uVP,false,SM);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1.5,2);
+  gl.bindFramebuffer(gl.FRAMEBUFFER,FB_SH);gl.viewport(0,0,SHN,SHN);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.disable(gl.BLEND);gl.clear(gl.DEPTH_BUFFER_BIT);gl.useProgram(P_SH.p);gl.uniformMatrix4fv(P_SH.u.uVP,false,SM);venU(P_SH.u,time);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1.5,2);
   for(const m of models)if(m.shadow&&!m.pass&&m.vicino(SM))m.draw();gl.disable(gl.POLYGON_OFFSET_FILL);
   /* scena */
   gl.bindFramebuffer(gl.FRAMEBUFFER,RT.ms);gl.viewport(0,0,W,HH);gl.clearColor(.5,.6,.7,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,T_NOISE);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,T_ATLAS);gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,T_SH);gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D_ARRAY,T_SUP);gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,T_ABITI);gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,gpz&&pzTex||T_BAR);gl.activeTexture(gl.TEXTURE0);
   const u=P_MAIN.u;gl.useProgram(P_MAIN.p);gl.uniformMatrix4fv(u.uVP,false,VP);gl.uniformMatrix4fv(u.uSM,false,mul(new Float32Array([.5,0,0,0,0,.5,0,0,0,0,.5,0,.5,.5,.5,1]),SM));gl.uniform3fv(u.uE,CAM.e);gl.uniform1f(u.uT,time);gl.uniform2f(u.uTx,1/SHN,1/SHN);gl.uniform1i(u.uN,0);gl.uniform1i(u.uA,1);gl.uniform1i(u.uS,2);gl.uniform1i(u.uT2,3);gl.uniform1i(u.uAb,4);gl.uniform1i(u.uQ,5);gl.uniform1f(u.uFd,typeof camBt!='undefined'&&T-camBt<.1&&!gpz?1:0);gl.uniform4fv(u.uPz,gpz?[PTB[0],PTB[1],1/(PTB[2]-PTB[0]),1/(PTB[3]-PTB[1])*pzCa.F/pzCa.H]:[0,0,0,0]);
-  const luci=q=>{gl.uniform3fv(q.uSu,SUN);gl.uniform3fv(q.uSc,LUCE.c.map(v=>v*LUCE.s*(1-.72*ivU[1])));gl.uniform3f(q.uLu,LUCE.g,LUCE.r,LUCE.s);ivLuci(q)};luci(u);fxUni(u);tonUni(u);gl.uniform4fv(u['uLp[0]'],(gpz&&LUCE.L_||LUCE.L).flat());gl.uniform1f(u.uLk,LUCE.k);gl.uniform3fv(u.uHp,LUCE.fp||[0,0,0]);gl.uniform4fv(u.uHd,LUCE.fp?[...LUCE.fd,2.6]:[0,0,1,0]);
+  const luci=q=>{gl.uniform3fv(q.uSu,SUN);gl.uniform3fv(q.uSc,LUCE.c.map(v=>v*LUCE.s*(1-.72*ivU[1])));gl.uniform3f(q.uLu,LUCE.g,LUCE.r,LUCE.s);ivLuci(q)};luci(u);fxUni(u);venU(u,time);tonUni(u);gl.uniform4fv(u['uLp[0]'],(gpz&&LUCE.L_||LUCE.L).flat());gl.uniform1f(u.uLk,LUCE.k);gl.uniform3fv(u.uHp,LUCE.fp||[0,0,0]);gl.uniform4fv(u.uHd,LUCE.fp?[...LUCE.fd,2.6]:[0,0,1,0]);
   fxRiflesso(u,VP);
   {let q=-1;for(const m of models)if(!m.pass&&!m.om){if(u.uCs&&m.count){const t=tonTaglio(m);if(t!==q)gl.uniform1f(u.uCs,q=t)}m.draw()}}
   gl.depthFunc(gl.LEQUAL);const PS_=fxCielo();gl.useProgram(PS_.p);gl.uniformMatrix3fv(PS_.u.uR,false,new Float32Array([V[0],V[4],V[8],V[1],V[5],V[9],V[2],V[6],V[10]]));const tf=Math.tan(CAM.fov/2);gl.uniform2f(PS_.u.uF,tf*asp,tf);gl.uniform1f(PS_.u.uT,time);luci(PS_.u);fxUni(PS_.u);gl.uniform1i(PS_.u.uN,0);gl.bindVertexArray(EMPTY);gl.drawArrays(gl.TRIANGLES,0,3);
@@ -7372,7 +7378,7 @@ function fotogramma(dt,t){celUI(dt);if(!celPrima())return fotogramma0(dt,t);run=
 function fotogramma0(dt,t){foPrima();motoUI(dt);rdPasso(dt);suPasso(dt);tazPasso(dt);tazUI();snaPasso(dt);armPasso(dt);cappelloG();giornata(dt);carriera(dt);if(run)abRete();scaldaCorpi(dt>.03?2:5);potPasso(dt);spoPasso(dt);luce(dt);quizPasso(dt);vociPasso(dt);document.body.classList.toggle('nd',inNd());if(!foA){celPad(dt);if(!celF)pcPasso(dt)}tasti();gabbiani(dt);animali(dt);if(mini&&mini.t=='pila')for(let i=0;i<2&&mini;i++)passoPila(dt/2);if(gpz){if(!foFz())pzPasso(dt);if(gpz)pzLuci()}if(run)caPasso(dt);wkPasso(dt);ivPasso(dt);priPasso(dt);sePasso(dt);if(inTurno)gavPasso(dt);if(run){const n=Math.max(1,Math.ceil(dt/.0205));for(let i=0;i<n&&run;i++)passo(dt/n)}reteMondo(dt);gruppo(dt);musica();
   if(telA){if(!run&&$('fin').hidden)chiudiTel();else disegnaTel(dt)}
   const v=VE[cur];if(gpz)pzCamera(dt);else if(tuA_)tunCam(dt);else if(scelta&&crE)crCam();else if(scelta){const vt=innerHeight>innerWidth;CAM.e=[0,2.05,vt?-11:-9];CAM.t=[0,vt?.3:.75,-5];CAM.fov=vt?1.08:.8}else if(run||ob&&$('fin').className!='tit')camera(dt);else{const a=t*.00005+2.6;CAM.e=[Math.sin(a)*24+2,13,Math.cos(a)*24-6];CAM.t=[2,1,-6];CAM.fov=innerHeight>innerWidth?1.1:.8}
-  ordinePasso(dt);lqPasso(dt);foPasso(dt);rsPasso(dt);lqUI();rsUI();sosUI();if(!gpz&&!foA)camDritta(dt);if(foA)foCam();{const vs=sv.vista;if(foA)sv.vista=0;try{gpz?pzDisegna():disegna()}finally{sv.vista=vs}if(foA)for(const k of['peer','frecG','ringG'])if(MOD[k])MOD[k].count=0}mkFrame(dt);const e=CAM.e,tt=CAM.t,l=Math.hypot(tt[0]-e[0],tt[2]-e[2])||1;render(t/1000,isoAd()?[tt[0],tt[2]]:[e[0]+(tt[0]-e[0])/l*16,e[2]+(tt[2]-e[2])/l*16]);foDopo();interfaccia();if(gpz)pzUI();sincronizza(t,dt);
+  ordinePasso(dt);lqPasso(dt);foPasso(dt);rsPasso(dt);lqUI();rsUI();sosUI();if(!gpz&&!foA)camDritta(dt);if(foA)foCam();{const vs=sv.vista;if(foA)sv.vista=0;try{gpz?pzDisegna():disegna()}finally{sv.vista=vs}if(foA)for(const k of['peer','frecG','ringG'])if(MOD[k])MOD[k].count=0}venPasso(dt);venDisegna();mkFrame(dt);const e=CAM.e,tt=CAM.t,l=Math.hypot(tt[0]-e[0],tt[2]-e[2])||1;render(t/1000,isoAd()?[tt[0],tt[2]]:[e[0]+(tt[0]-e[0])/l*16,e[2]+(tt[2]-e[2])/l*16]);foDopo();interfaccia();if(gpz)pzUI();sincronizza(t,dt);
   if(gpz)pzSuono();else if(mg&&ac){const q=run&&sv.audio&&cur<3?.05+Math.min(.05,Math.abs(v.v)*.01)+(H.su||H.gsu?.02:0):0;mg.gain.setTargetAtTime(q,ac.currentTime,.1);const f=(cur==1?38:52)+Math.abs(v.v)*7+(Math.abs(ra.vt)+Math.abs(ra.vs))*(cur==1?4:0)+(H.su||H.gsu?9:0);mot.frequency.setTargetAtTime(f,ac.currentTime,.08);mot.b.frequency.setTargetAtTime(f/2,ac.currentTime,.08)}
   if((run||gpz)&&dt>0&&!foA){fps+=dt*batH/60;if(++nf==50){const m=fps/50;if(T>3)lento(m);fps=nf=0}}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&run&&!mini)pausa()});
@@ -8171,10 +8177,42 @@ function suPasso(d){if((suIt-=d)>0)return;const e=.25;suIt=e;if(!suOn()){if(suG&
 let guT=0;function guGrido(){if(!suOn()||!suG||miV('ga')<=0||ac.currentTime<guT)return;guT=ac.currentTime+6;suUno('g3',.6)}
 </script>
 <script>
+/* ===== VENTO (30/12, chiesto dal proprietario) =====
+   Un effetto grafico come gli altri (voce `ven`): chiome, siepi e fronde si muovono, le bandiere sventolano, foglie secche corrono a terra, le folate alzano polvere (o neve) e portano via il fumo. Non cambia niente nel gioco.
+   La forza viene dall'orologio (venOra), quindi è uguale su tutti i telefoni; la direzione è quella dei fiocchi di neve.
+   Il movimento lo fa lo shader dei vertici (VEN_ in engine.js, uniform uVn) sui materiali FOGLIE, FRONDA e BAND: una pianta nuova fatta con quei materiali si muove da sola. Una bandiera nuova si fa con venBand. */
+const VEND=[.916,.401],venL=[];let venK=0,venTi=0,venTp=0,venG=null;
+/* da 0 (calma) a circa 1 (folata forte) */
+function venOra(ms){const s=ms/1000,b=.52+.26*Math.sin(s/1130)+.14*Math.sin(s/417+1.3),f=.5+.5*Math.sin(s*.33+1.8*Math.sin(s*.117)+Math.sin(s*.71)*.5);return Math.max(.08,Math.min(1,b*(.42+.95*f*f)))}
+const venSi=()=>fxVa('ven');
+const venU=(u,t)=>{if(u.uVn)gl.uniform4f(u.uVn,VEND[0],VEND[1],venSi()?window.VNM??venOra(Date.now()):0,t%3600)};
+/* stoffa su un'asta: l = pzLoc, (x,y,z) l'angolo basso verso l'asta, C i colori a strisce verticali, g la piega di partenza, S i pezzi */
+function venBand(l,x,y,z,w,h,C,g=()=>0,S=6){const a=l.p(0,0),d=l.p(0,1),A=Math.atan2(d[0]-a[0],d[1]-a[1]),n=S*(S%C.length?C.length:1);for(let k=0;k<n;k++){const p=k/n,q=(k+1)/n,c=C[Math.min(C.length-1,((k+.5)/n*C.length)|0)],v=[p,q,q,p].map((t,i)=>[x+t*w,y+(i>1?h:0)-t*w*.05,z+g(t)]),u=[p,q,q,p].map(t=>[t*w,A]);
+  for(const f of[1,-1])l.q(f>0?v:[...v].reverse(),{c,k:K.BAND,ro:.9,uv:(f>0?u:[...u].reverse()).flat()})}}
+/* dove una foglia può stare: gli ostacoli del piazzale si rileggono una volta al secondo */let venO=null,venOt=-9;
+const venLib=(x,z)=>gpz&&!gpz.den?(pzB(x,z)&1)&&!(pzB(x,z)&6):!(venO&&Math.abs(T-venOt)<1?venO:(venOt=T,venO=ostacoli(pe))).some(o=>fuori(x,z,.15,o));
+function venPasso(d){venK=venSi()&&!fxDentro()?window.VNM??venOra(Date.now()):0;venSuono(d);if(!venK||foA&&foFz()){return}
+  const e=CAM.e,g=gpz&&!gpz.den?gpz:gpz?{x:e[0],z:e[2]}:VE[cur],N=GL_>1?10:26,R=9;if(!g||!isFinite(e[0]))return;const cx=gpz?g.x:e[0]*.4+g.x*.6,cz=gpz?g.z:e[2]*.4+g.z*.6;
+  while(venL.length>N)venL.pop();
+  if(venL.length<N&&(venTi-=d)<0){venTi=.12;const x=cx+rnd(R)-VEND[0]*4,z=cz+rnd(R)-VEND[1]*4;if(venLib(x,z))venL.push({x,z,y:.03,vy:0,v:0,a:rnd(3.1),r:rnd(3.1),s:1.1+Math.random()*.9,c:Math.random()*3|0,t:0,l:9+Math.random()*9,k:Math.random()})}
+  for(let i=venL.length;i--;){const o=venL[i],f=Math.max(0,venK-.22-.25*o.k),w=f*7.5;o.v+=(w-o.v)*Math.min(1,d*(w>o.v?1.6:2.6));let x=o.x+(VEND[0]+Math.sin(o.r*.7)*.25)*o.v*d*(o.mx??1),z=o.z+(VEND[1]+Math.cos(o.r*.6)*.25)*o.v*d*(o.mz??1);if((o.l-=d)<0){venL.splice(i,1);continue}
+    /* contro un ostacolo scivola di lato, e se non può si ammucchia lì */if((o.t-=d)<0&&o.v>.1){o.t=.12;const a=venLib(x+.6,z+.25),b=a||venLib(x+.6,z),c=a||venLib(x,z+.5);o.mx=a||b?1:0;o.mz=a||c&&!b?1:0;if(!a&&!b&&!c)o.v=0}o.x=x;o.z=z;
+    if(D(x,z,cx,cz)>R+8){venL.splice(i,1);continue}
+    o.vy-=3.2*d;if(o.y<=.04&&o.v>.5&&Math.random()<d*3)o.vy=.5+Math.random()*1.5*Math.min(1,o.v/3);o.y=Math.max(.03,o.y+o.vy*d);if(o.y<=.03&&o.vy<0)o.vy=0;o.r+=o.v*d*4;o.a+=o.v*d*1.3}
+  /* polvere rasoterra nelle folate, bianca se c'è neve */
+  if(venK>.62&&(venTp-=d)<0){venTp=.10+Math.random()*.16;const x=cx+rnd(R*.8)-VEND[0]*5,z=cz+rnd(R*.8)-VEND[1]*5;if(venLib(x,z)){const n=ivU[0]>.4;puff({x,y:.12,z,vx:VEND[0]*venK*4.5,vy:.12,vz:VEND[1]*venK*4.5,s:.35,gs:.9,c:n?[.92,.95,1]:[.62,.58,.52],a:n?.13:.10,t:1.5})}}}
+function venDisegna(){if(!venK||!venL.length)return;if(!MOD.venF)MOD.venF=[0x8a5a2a,0xa67c32,0x6d4a28].map(c=>{const b=new Build(),v=[[-.075,0,0],[0,.012,.034],[.085,.022,0],[0,.012,-.034]],n=[0,1,0];b.raw(v.flat(),v.flatMap(()=>n),[0,1,2,0,2,3],{c,k:K.FABRIC,ro:.9});b.raw(v.flat(),v.flatMap(()=>[0,-1,0]),[2,1,0,3,2,0],{c,k:K.FABRIC,ro:.9});const m=b.done(24);m.shadow=false;return m});
+  for(const o of venL){const w=Math.min(1,o.v/1.5)*(o.y>.05?1:.35);MOD.venF[o.c].put(trs(o.x,o.y,o.z,Math.sin(o.r)*1.5*w,o.a,Math.cos(o.r*.8)*1.3*w,o.s,o.s,o.s))}}
+/* soffio: rumore filtrato, segue le folate; volume suo nel mixer */
+function venSuono(d){if(!venG){if(!venK||!suOn()||miV('vn')<=0)return;const n=ac.sampleRate*5,b=ac.createBuffer(1,n,ac.sampleRate),q=b.getChannelData(0);let l=0;for(let i=0;i<n;i++){l+=(Math.random()*2-1-l)*.12;q[i]=l*2.4}for(let i=0;i<4000;i++){const k=i/4000;q[i]=q[i]*k+q[n-4000+i]*(1-k)}
+    const s=ac.createBufferSource(),f=ac.createBiquadFilter(),h=ac.createBiquadFilter();s.buffer=b;s.loop=true;s.loopEnd=(n-4000)/ac.sampleRate;f.type='bandpass';f.frequency.value=320;f.Q.value=.7;h.type='lowpass';h.frequency.value=900;venG=ac.createGain();venG.gain.value=0;s.connect(f);f.connect(h);h.connect(venG);venG.connect(ac.destination);s.start();venG.f=f;venG.t=0}
+  if((venG.t-=d)>0)return;venG.t=.25;const on=suOn()&&venK>0;venG.gain.setTargetAtTime(on?.16*Math.pow(venK,1.6)*miK('vn')*suVol():0,ac.currentTime,.7);venG.f.frequency.setTargetAtTime(240+330*venK,ac.currentTime,.9)}
+</script>
+<script>
 /* ===== MIXER AUDIO (28/12, chiesto dal proprietario) =====
    Un cursore per ogni tipo di suono, in pausa → «Mixer audio». `sv.mix` tiene solo quelli cambiati, da 0 a 1; 0 = spento (voci sintetiche e musica del gioco lo sono di base, deciso dal proprietario), .7 = volume di progetto.
    La radio resta in `sv.vol` (`volMus`), così è lo stesso cursore dell'app Radio. */
-const MIX=[['ra','Radio','',.7],['vo','Voci dei personaggi','se accese, niente fumetti',0],['cv','Colleghi al microfono','',.7],['mo','Motore del mio mezzo','',.7],['ef','Effetti','clacson, urti, soldi',.7],['ga','Gabbiani','',.7],['ve','Mezzi in lontananza','e sirene delle navi',.7],['ma','Mare','',.2],['mu','Musica del gioco','',0]];
+const MIX=[['ra','Radio','',.7],['vo','Voci dei personaggi','se accese, niente fumetti',0],['cv','Colleghi al microfono','',.7],['mo','Motore del mio mezzo','',.7],['ef','Effetti','clacson, urti, soldi',.7],['ga','Gabbiani','',.7],['ve','Mezzi in lontananza','e sirene delle navi',.7],['ma','Mare','',.2],['vn','Vento','segue le folate',.35],['mu','Musica del gioco','',0]];
 /* scelte fatte con i vecchi pulsanti acceso/spento */
 {const m=sv.mix||(sv.mix={});if(sv.nvo)m.vo=0;if(sv.nsp)m.ma=m.ga=m.ve=0;if(sv.mug)m.mu=.7;for(const k of['nvo','nsp','mug'])delete sv[k]}
 function miV(k){return k=='ra'?volMus():(sv.mix||{})[k]??MIX.find(a=>a[0]==k)[3]}
@@ -8626,7 +8664,7 @@ function pzForte(e,b){const P_={c:0xc3b497,k:K.PIETRA,ro:.95},CO={c:0xd6ccb6,k:K
   /* portone verso la città, con le due ancore */{const q=L[3][0],l=pzLoc(e,1267.4,1773.9,Math.atan2(q.nx,q.nz));foGhiera(l,0,0,.85,5.2,5.7,CO,.7,.7);foAndito(l,P_,CO,FE);foTarga(e,l,0,9.75,CO,CR);
     for(const s of[-1,1]){const X=s*5.1;l.b(.26,3.3,.26,X,1.9,2,{...FE,rx:-.16});l.b(1.7,.2,.22,X,3.2,1.75,FE);for(const t of[-1,1]){l.b(.24,1.3,.3,X+t*.5,.75,2.25,{...FE,rz:t*.95});l.b(.42,.55,.16,X+t*1,1.3,2.25,{...FE,rz:t*.5})}}}
   /* finestrelle con la grata accanto agli angoli */for(const[i,s]of[[0,.06],[0,.94],[1,.06],[1,.94],[2,.08],[2,.92],[3,.9]]){const[A,B]=L[i],l=pzLoc(e,A.x+(B.x-A.x)*s,A.z+(B.z-A.z)*s,Math.atan2(A.nx,A.nz));l.b(.7,1,.08,0,9.4,.02,NE);l.b(.8,.8,.08,.6,2.1,.72,NE)}
-  /* bandiere sul torrione nord */{const[x,z]=FOT[0];[0,1,2].forEach(i=>{const X=x+(i-1)*2.3*.8823,Z=z-(i-1)*2.3*.4707;e.cyl(.05,6.6,{x:X,z:Z,y:18.9,n:6,c:0xd4d8da,me:.4});const l=pzLoc(b,X,Z,-.5),S=6;for(let k=0;k<S;k++){const g=t=>Math.sin(t*4.2+i)*.16*t*2,A=k/S,B=(k+1)/S,c=i==1?(B<=.34?0x0f7a45:B<=.67?0xf0f0ea:0xc22a30):i?0x2458a6:0x123b94;for(const f of[1,-1]){const v=[[.05+A*2,20.75,g(A)],[.05+B*2,20.75-B*.1,g(B)],[.05+B*2,22-B*.1,g(B)],[.05+A*2,22,g(A)]];l.q(f>0?v:v.reverse(),{c,k:K.MATTE,ro:.9})}}if(!i)for(let k=0;k<12;k++){const a=k*.5236;l.b(.1,.1,.46,1+Math.cos(a)*.38,21.35+Math.sin(a)*.38,.22,{c:0xe8c02e,k:K.MATTE,r:0})}})}
+  /* bandiere sul torrione nord */{const[x,z]=FOT[0];[0,1,2].forEach(i=>{const X=x+(i-1)*2.3*.8823,Z=z-(i-1)*2.3*.4707;e.cyl(.05,6.6,{x:X,z:Z,y:18.9,n:6,c:0xd4d8da,me:.4});const l=pzLoc(b,X,Z,-.5),S=6;const g=t=>Math.sin(t*4.2+i)*.16*t*2;venBand(l,.05,20.75,0,2,1.25,i==1?[0x0f7a45,0xf0f0ea,0xc22a30]:[i?0x2458a6:0x123b94],g,S);if(!i)for(let k=0;k<12;k++){const a=k*.5236,x=1+Math.cos(a)*.38,y=21.35+Math.sin(a)*.38,A=Math.atan2(l.p(0,1)[0]-l.p(0,0)[0],l.p(0,1)[1]-l.p(0,0)[1]);for(const f of[1,-1]){const v=[[x-.06,y-.06],[x+.06,y-.06],[x+.06,y+.06],[x-.06,y+.06]].map(([X,Y])=>[X,Y,g((X-.05)/2)+f*.03]),u=v.map(p=>[p[0]-.05,A]);l.q(f>0?v:v.reverse(),{c:0xe8c02e,k:K.BAND,ro:.9,uv:(f>0?u:u.reverse()).flat()})}}})}
   /* lastricato e vialetto verso il portone */pzPiano(b,FOP,.07,{c:0xbfae92,k:K.PIETRA,ro:1});{const l=pzLoc(b,1267.4,1773.9,Math.atan2(L[3][0].nx,L[3][0].nz));l.q([[-3.2,.07,.5],[-3.2,.07,23],[3.2,.07,23],[3.2,.07,.5]],{c:0xb7a88f,k:K.PIETRA,ro:1})}
   /* lampioni bassi e fioriera */for(const[x,z]of[[1174,1757],[1188,1733],[1225,1734],[1266,1727],[1270,1747],[1150,1768]]){e.cyl(.055,4.6,{x,z,y:2.3,n:7,c:0x6d7478,me:.5});e.cyl(.34,.14,{x,z,y:4.65,r2:.42,n:10,c:0x565d61,me:.4});e.cyl(.26,.06,{x,z,y:4.56,n:10,c:0xf3efdf,ro:.4})}
   {const x=1181.6,z=1764;e.cyl(.42,.34,{x,z,y:.24,r2:.62,n:12,c:0xb9a88c,k:K.MATTE});for(let i=0;i<9;i++)e.ball(.13,{x:x+Math.sin(i*2.4)*.35,z:z+Math.cos(i*2.4)*.35,y:.5,n:6,m:4,c:i%3?0xc42a30:0x4d7a35,k:K.MATTE})}}
@@ -9532,7 +9570,7 @@ PZRI.unshift(
   rcQ(l,[[-8.4,2.75,5],[8.4,2.75,5],[8.4,3.5,3.4],[-8.4,3.5,3.4]],R);for(const x of[-8,-4,0,4,8])l.b(.12,2.7,.12,x,1.35,4.8,{c:0xf1efe8,k:K.MATTE});
   /* veranda vetrata a destra di chi guarda, porta ad arco */l.b(6.2,2.2,.1,-4.8,1.45,3.56,N);for(let i=0;i<5;i++)l.b(.1,2.3,.16,-7.8+i*1.5,1.45,3.58,W);l.b(1.5,2.2,.1,1.2,1.1,3.56,{c:0x15181a,ro:.4});for(let i=0;i<9;i++){const a=i/8*Math.PI;const q=l.p(1.2+Math.cos(a)*1.15,3.75);e.ball(.36,{x:q[0],z:q[1],y:1.7+Math.sin(a)*1.05,n:6,m:4,c:i%3?0x35502a:0x4c6334,k:K.FOLIE||K.FOGLIE})}l.b(1.5,1.4,.1,4.2,1.7,3.56,N);l.b(1.5,1.4,.1,6.6,1.7,3.56,N);l.b(.9,.5,.06,2.9,2.1,3.58,{c:0x24303a});
   for(let i=0;i<8;i++){const x=-7.6+i*2.17;if(Math.abs(x-1.2)<1.4)continue;const q=l.p(x,5.6);e.cyl(.42,.55,{x:q[0],z:q[1],y:.28,r2:.5,n:10,c:0xd9d2c2,k:K.MATTE});vsCespo(e,...q,.5,i%2?0x3f5a2a:0x587438);if(i%2){const r=l.p(x,5.7);for(let k=0;k<4;k++)e.ball(.1,{x:r[0]+Math.cos(k*1.6)*.35,z:r[1]+Math.sin(k*1.6)*.35,y:.75,n:5,m:4,c:0xc0382e})}}
-  /* bandiere: tricolore e bianco e rosso */[-6,-2,3.6,7.8].forEach((x,i)=>{l.c(.03,2.6,x,3.4,5.15,{c:0xd5d8d6,me:.3,n:5});(i%2?[0xf1f1ee,0xc0282a,0xf1f1ee]:[0x1f8a4c,0xf1f1ee,0xc92a2a]).forEach((c,k)=>l.b(.24,.62,.03,x+.16+k*.24,4.3-k*.04,5.15,{c,k:K.FABRIC,ro:.9}))});
+  /* bandiere: tricolore e bianco e rosso */[-6,-2,3.6,7.8].forEach((x,i)=>{l.c(.03,2.6,x,3.4,5.15,{c:0xd5d8d6,me:.3,n:5});venBand(l,x+.03,3.99,5.15,.74,.62,i%2?[0xf1f1ee,0xc0282a,0xf1f1ee]:[0x1f8a4c,0xf1f1ee,0xc92a2a])});
   /* tavolini */for(const[x,z]of[[-6,7.2],[-3,7.2],[5,7.2]]){const q=l.p(x,z);e.cyl(.42,.05,{x:q[0],z:q[1],y:.74,n:12,c:0xf1efe8});e.cyl(.04,.74,{x:q[0],z:q[1],y:.37,n:6,c:0x33383b});for(const s of[-1,1]){l.b(.42,.05,.42,x+s*.75,.46,z,{c:0x33383b});l.b(.05,.5,.42,x+s*.95,.7,z,{c:0x33383b})}}
   /* casotti crema e bidoni */for(const x of[10.4,14]){l.b(2.6,2.7,2.4,x,1.35,-.6,{c:0xe4e2cd,k:K.MATTE,ro:.9});l.b(2.9,.2,2.7,x,2.8,-.6,{c:0xd1cfba,k:K.MATTE});l.b(.8,2,.06,x,1,.62,{c:0xcfcdb8})}for(const x of[11.6,12.3])l.b(.55,1,.6,x,.5,1.1,{c:0x2e3336,r:.05})}],
  /* mura antiche dietro al bar e al parco, col bastione della strettoia */
