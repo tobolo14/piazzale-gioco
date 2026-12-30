@@ -1,3 +1,0 @@
-Voci sintetiche create con Kokoro-82M (Apache 2.0), https://huggingface.co/hexgrad/Kokoro-82M
-
-In questa cartella le voci 9, 10, 14 e 21 sono create con ElevenLabs (elevenlabs.io); la voce 0 è ricreata con Qwen3-TTS (Apache 2.0) col consenso della persona.

@@ -2666,8 +2666,8 @@ function raPiede(c,e,x,z,alz){const k=(z>0?0:.05)+(x>0?.03:0),o=raQ(e,k,.38+k),g
 let smI=null,smIt=0,smU=[];const smM=new Map();
 const smNomi=()=>[...new Set([...PGN,...PGN0])].filter(n=>n&&n.length>1).map(n=>n.toLowerCase()).sort((a,b)=>b.length-a.length);
 function smCh(t){t=t.toLowerCase();for(const n of smNomi()){let i=0;while((i=t.indexOf(n,i))>=0){const a=t[i-1]||' ',b=t[i+n.length]||' ';if(/[a-zàèéìòù]/.test(a)||/[a-zàèéìòù]/.test(b)){i+=n.length;continue}t=t.slice(0,i)+'coso'+t.slice(i+n.length);i+=4}}let h=2166136261;for(const c of t.replace(/[^a-z0-9àèéìòù]/g,''))h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;return h.toString(36)}
-/* che voce ha chi parla: 0-11 i colleghi, 14 Caschetti, 21 Artigliani, 30-32 gente del porto (31 donna, 32 anziano) */
-function smPg(o){if(o==='io')return Math.max(0,sv.pg);if(o&&o.vp!=null)return o.vp;/* chi parla di nascosto: la voce sì, il nome sul fumetto no */if(o===ros)return 5;if(o===ant)return 6;if(o===luca)return 7;if(o===erm)return 9;if(typeof ors!='undefined'&&o===ors)return 10;if(rs&&(o===rs||o&&o.pg===RS))return 14;if(typeof aqO=='object'&&o===aqO)return 21;const p=o&&o.pg!=null?o.pg:o&&o.P?o.P.id:-1;/* automobilisti e chi non si vede: una voce a caso, sempre la stessa */if(p<0&&o&&typeof o=='object')return o.vp=[30,30,31,32][Math.random()*4|0];return p>=30?30+p%3:p>=15&&p<=20?[30,30,32,30,31,30][p-15]:p}
+/* che voce ha chi parla: 0-11 i colleghi, 14 Caschetti, 21 Artigliani, 22 Puffo, 30-32 gente del porto (31 donna, 32 anziano), 33 elfi, 34 camionisti */
+function smPg(o){if(o==='io')return Math.max(0,sv.pg);if(o&&o.vp!=null)return o.vp;/* chi parla di nascosto: la voce sì, il nome sul fumetto no */if(o===ros)return 5;if(o===ant)return 6;if(o===luca)return 7;if(o===erm)return 9;if(typeof ors!='undefined'&&o===ors)return 10;if(rs&&(o===rs||o&&o.pg===RS))return 14;if(typeof aqO=='object'&&o===aqO)return 21;const p=o&&o.pg!=null?o.pg:o&&o.P?o.P.id:-1;/* automobilisti e chi non si vede: una voce a caso, sempre la stessa */if(p<0&&o&&typeof o=='object')return o.vp=[30,30,31,32][Math.random()*4|0];if(p==99)return 33;/* gli elfi */return p>=30?30+p%3:p>=15&&p<=20?[30,30,32,30,31,30][p-15]:p}
 const smOk=()=>!!window.PONTE&&!!ac&&ac.state=='running'&&!!sv.audio&&miV('vo')>0&&!document.hidden&&!!inTurno;
 function smIndice(){if(smI||T_ms()-smIt<2e4)return;smIt=T_ms();fetch('voci/indice.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j)smI=j}).catch(()=>{})}
 const T_ms=()=>performance.now()+1e5;
@@ -2678,6 +2678,15 @@ function smParla(o,t,pg){if(!smOk()||!t)return;if(!smI)return smIndice();const c
   smU=smU.filter(u=>{if(u.f<=n)return false;if(u.o===o){try{u.g.gain.setTargetAtTime(0,n,.02);u.s&&u.s.stop(n+.12)}catch(e){}u.no=1;return false}return true});if(smU.length>=2)return;const u={o,t,n,f:n+6};smU.push(u);
   smSuono(pg,c).then(b=>{const m=ac.currentTime;if(u.no||!smOk()||m-n>1.6){u.f=0;u.ko=1;return}const[v,pan]=smDove(o),s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;g.gain.value=v;s.connect(g);let w=g;if(ac.createStereoPanner){w=ac.createStereoPanner();w.pan.value=pan;g.connect(w)}w.connect(miN('vo'));s.start();Object.assign(u,{s,g,f:m+b.duration})}).catch(()=>{u.f=0;u.ko=1})}
 /* chiesto dal proprietario (28/12): se la frase si sente davvero, il suo fumetto non compare. Resta scritto tutto ciò che non ha voce: chat dei colleghi veri, chi è lontano, frasi non registrate o non arrivate in tempo */
+/* --- ognuno le sue battute (30/12, chiesto dal proprietario: una voce diversa e riconoscibile per ogni personaggio).
+   Le frasi sono registrate una volta sola, divise tra i personaggi (test/voci_piano.py). Se quella uscita a sorte è di un altro, chi parla ne dice una sua dello stesso elenco (`smI.g`);
+   se non ne ha, resta il fumetto. Con le voci spente non cambia niente. --- */
+let smG=null,smHi=[];const smHC=new Map(),smH=t=>{t=orT(t);let c=smHC.get(t);if(!c){if(smHC.size>3000)smHC.clear();smHC.set(t,c=smCh(t))}return c};
+const smHa=(p,t)=>!!(smI&&smI[p]&&smI[p][smH(t)]);
+function smScegli(o,t){if(!smOk()||!t)return t;if(!smI){smIndice();return t}const p=smPg(o);if(!smI.g||!smI[p])return t;if(!smG){smG=new Map();smI.g.forEach(L=>L.forEach(q=>{const c=smH(q);smG.has(c)?smG.get(c).push(L):smG.set(c,[L])}))}
+  if(!smHa(p,t)){const L=(smG.get(smH(t))||[]).flat().filter(q=>smHa(p,q)&&(q==q.toUpperCase())==(t==t.toUpperCase())/* chi urla resta su un urlo */),n=L.filter(q=>!smHi.includes(p+q));if(!L.length)return t;t=pick(n.length?n:L)}smHi.push(p+t);if(smHi.length>24)smHi.shift();return t}
+/* un dialogo tra quelli che i presenti sanno dire: {k,p} = quale e chi parla, in ordine. P = [{o,pg}], no(k) = da saltare */
+function smDialogo(L,P,no){if(!smOk()||!smI||P.length<2)return null;const R=[];L.forEach((r,k)=>{if(no&&no(k))return;for(const a of P)for(const b of P)if(a!==b&&r.every((t,i)=>smHa(i%2?b.pg:a.pg,t.replace('{a}','coso'))))R.push({k,p:[a,b]})});return R.length?pick(R):null}
 const smDice=b=>{if(!smOk())return false;const u=b.vu=b.vu||smU.find(u=>u.o===b.o&&u.t===b.t);return!!u&&!u.ko&&(!!u.s||ac.currentTime-u.n<1.2)};
 </script>
 <script>
@@ -2717,7 +2726,7 @@ function mezzoVicino(tuttiM){if(pe.pl)return null;let b=null,m=1.5;for(const v o
 /* gesti: saluto con la mano e parolacce col fumetto (in multiplayer viaggia solo il numero della frase) */
 const PARO=['Porca miseria!','Mannaggia!','Che due palle!','Ma vaffan#@%!!','Porca putt@#%!','C@##o!!','Che c@##ata!','#@!%&§*!!','Porco cane!','Mavaff… #@!','Pischelli maledetti!','Me stai a fa’ un macello!','Se non sei bono, statte fermo!'],RISP=['Oh, calma!','Che è successo?','Ahahah!','Tranquillo!','Eh, non dirlo a me!'];
 let bolle=[],gesto={k:0,i:0,n:0,t:0};
-/* resta il tempo che serve a leggerlo */const bolla=(o,t,c,s,y)=>{s=Math.max(s||0,1.4+t.length*.055);bolle=bolle.filter(b=>b.o!==o);bolle.push({o,t,c,s,y});smParla(o,t,smPg(o))};
+/* resta il tempo che serve a leggerlo *//* vero = l'ha scritto una persona: non si tocca */const bolla=(o,t,c,s,y,vero)=>{if(!vero)t=smScegli(o,t);s=Math.max(s||0,1.4+t.length*.055);bolle=bolle.filter(b=>b.o!==o);bolle.push({o,t,c,s,y});smParla(o,t,smPg(o))};
 const testaY=()=>cur==3?2.25+quota(pe.x,pe.z)+(pe.y||0):cur==1?4.5:2.9;
 const attore=()=>VE[cur];
 /* le ultime tre sono di Maurizio: una per tutti, due per Antonio quando lavora sotto al ragno rosso */
@@ -2741,7 +2750,7 @@ function strillo(p=0){if(!ac||!sv.audio||smOk())return;/* con le voci accese si 
 let auraU=0,ciacT=9,ciac=null;function chiacchiere(d){if(!run||mini||gv||inDoc()||docD||docR||pe.nas&&pe.nas.dentro)return;if(ciac){if((ciac.t-=d)<=0){const{b,k}=ciac;ciac=null;if(b.st=='va'&&!bolle.some(q=>q.o===b))bolla(b,pick(RISPV[k]),'ciao',2.8,2.2*MOD.sc[b.pg])}return}
   if((ciacT-=d)>0)return;ciacT=13+Math.random()*13;const v=VE[cur],l=op.filter(o=>o.st=='va'&&o.pg!=23&&!(o.gt>0)&&!bolle.some(q=>q.o===o)&&!(o.imb&&imbDi(o))&&D(o.x,o.z,v.x,v.z)<20).sort((a,b)=>D(a.x,a.z,v.x,v.z)-D(b.x,b.z,v.x,v.z));const a=l[0];if(!a)return;const k=pick([7,7,8,9,9,5,6,3]),b=l.find(o=>o!==a&&D(o.x,o.z,a.x,a.z)<13);bolla(a,pick(DETTI[k]),stileG(k),3.2,2.25*MOD.sc[a.pg]);if(k==3){if(D(a.x,a.z,v.x,v.z)<14)strillo(a.pg)}if(b)ciac={b,k,t:2.6}}
 let ultD={};function gestisci(k){if(!run||gesto.t>.8)return;seE('ciao');salutato(k);const v=attore(),A=k==2&&conAntonio();const L=k==1?['']:k==2?PARO:DETTI[k];let i;do i=Math.random()*L.length|0;while(L.length>1&&(i===ultD[k]||k==2&&(i==11||i==12||i==10&&sv.pg!=3)));if(k==2&&sv.pg==3&&Math.random()<.25)i=10;if(A)i=11+(ultA=1-ultA);ultD[k]=i;
-  if(A){ant.risp=1.7;ant.rt=i==12?['E mo’ me fermo!','Vabbè, sto fermo!']:['Scansate, allora!','Oh, sto a lavorà!','E spostate!'];ant.fermo=i==12?7:2.5}const t=testoG(k,i);gesto={k,i,n:gesto.n+1,t:k==1||A?2.4:Math.max(1.7,1+t.length*.045)};bolle=bolle.filter(b=>b.o!=='io');bolle.push({o:'io',t,c:stileG(k),s:gesto.t,y:0});smParla('io',t,smPg('io'));
+  if(A){ant.risp=1.7;ant.rt=i==12?['E mo’ me fermo!','Vabbè, sto fermo!']:['Scansate, allora!','Oh, sto a lavorà!','E spostate!'];ant.fermo=i==12?7:2.5}const t=A?testoG(k,i):smScegli('io',testoG(k,i));gesto={k,i,n:gesto.n+1,t:k==1||A?2.4:Math.max(1.7,1+t.length*.045)};bolle=bolle.filter(b=>b.o!=='io');bolle.push({o:'io',t,c:stileG(k),s:gesto.t,y:0});smParla('io',t,smPg('io'));
   if(k==3){strillo(Math.max(0,sv.pg));vibra([40,30,120]);scossa=Math.max(scossa,.1);if(i==2&&T>auraU){auraU=T+30;daiAura(1)}}else if(k==2&&t.includes('@')&&ac&&sv.audio&&!smU.some(u=>u.o==='io'&&u.t===t)){nota(1000,0,.09,.05,'square');nota(1000,.13,.34,.05,'square');vibra(30)}
   if(k>9)return docRisp(k);if(A)return;const vic=op.filter(o=>o.st=='va'&&D(o.x,o.z,v.x,v.z)<(k==1||k==3?14:9)).sort((a,b)=>D(a.x,a.z,v.x,v.z)-D(b.x,b.z,v.x,v.z));vic.slice(0,k==1?3:k==3?2:1).forEach((o,j)=>{o.gs=k==1?1:2;o.gt=k==1?2.6:3.9;o.ga=k==1?.45+j*.25:1.5+j*1.1;o.gr=k==1?'Ciao!':k==2&&o.pg==3&&Math.random()<.6?PARO[10]:pick(RISPV[k]||RISP)})}
 function gesti(d){chiacchiere(d);gesto.t=Math.max(0,gesto.t-d);bolle=bolle.filter(b=>fuVivo(b,d))}
@@ -3264,7 +3273,7 @@ function vede(e,p,r){const l=D(e.x,e.z,p.x,p.z);if(l>r)return false;const a=Math
 const mulo={drv:null,p:null,job:[],o:null,att:0,ign:0,zona:null},verde={o:null,fase:0,c:null,kg:0,t:0};let tCam=0,tCar=0;
 function resetAzienda(){LTT=[];Object.assign(mulo,{drv:null,p:null,job:[],o:null,att:0,ign:0,cerca:0});Object.assign(verde,{o:null,fase:0,c:null,kg:0,t:0,cerca:0});delete ra.pg;ozio=nasT=nasTot=0;telN=0;chiudiTel();tCam=tCar=0;CAS.forEach(c=>c.auto=0);ZONE.forEach(z=>z.auto=0);Object.assign(erm,{fase:'via',t:55,x:6.15,z:62.6,h:Math.PI,st:'va',w:[],mani:false,med:null,amb:null,n:0})}
 const giraA=(p,a,d,v)=>{const e=Math.atan2(Math.sin(a-p.h),Math.cos(a-p.h));p.h+=clamp(e,-v*d,v*d);p.st=clamp(e*1.6,-1,1);return Math.abs(e)};
-const via_=(x,z,r)=>(p,d)=>{const dx=x-p.x,dz=z-p.z,l=Math.hypot(dx,dz);if(l<.06){p.v=0;p.st=0;return true}const a=Math.atan2(dx,dz)+(r?Math.PI:0),e=l>.5?giraA(p,a,d,1.5):0,s=r?-1:1;
+const via_=(X,Z,r,q={})=>(p,d)=>{if(D(X,Z,p.x,p.z)<.06){p.v=0;p.st=0;return true}/* avanti gira attorno agli ostacoli, in retromarcia va diritto */const[x,z]=r?[X,Z]:rnMuletto(p,q,X,Z),dx=x-p.x,dz=z-p.z,l=Math.hypot(dx,dz)||1e-6,a=Math.atan2(dx,dz)+(r?Math.PI:0),e=l>.5?giraA(p,a,d,1.5):0,s=r?-1:1;
   let fermo=false;mulo.ign-=d;if(mulo.ign<0){const q=[p.x+dx/l*2.3,p.z+dz/l*2.3];fermo=[...presenti(),...op,ros,luca,erm.fase=='via'?null:erm,...parco.filter(w=>w!==p),...camion.filter(k=>k.v>.2)].some(w=>w&&D(w.x,w.z,q[0],q[1])<(w.m?4:1.7));if(fermo&&(mulo.att+=d)>7){mulo.att=0;mulo.ign=5}if(!fermo)mulo.att=0}
   const vt=fermo?0:e>.45?.25:Math.min(p.load?3:3.8,.45+l*1.2);p.vv=(p.vv||0)+(vt-(p.vv||0))*Math.min(1,d*3);const k=Math.min(l,p.vv*d);p.x+=dx/l*k;p.z+=dz/l*k;p.sp+=k*s;return false};
 const verso_=a=>(p,d)=>giraA(p,a,d,1.3)<.01,alza_=a=>(p,d)=>{p.alt+=clamp(a-p.alt,-1.1*d,1.1*d);return Math.abs(a-p.alt)<.01},fa_=f=>p=>{f(p);return true},pausa_=t=>{let s=t;return(p,d)=>(s-=d)<0};
@@ -3416,7 +3425,7 @@ function passoVero(d){if(pvSolo()){T+=d;msgT-=d;gesti(d);OBSP=ostP();pvMuovi(d,o
   pedane_(d);cose(d);rotti(d);OBSP=ostP();fustiPasso(d);cbPasso(d);fiPasso(d);piccioni(d);orsetto(d);usura(d);fumi(d);const os=ostacoli(VE[cur]);
   if(cur!=0&&mu.alt>0&&!mu.load)mu.alt=Math.max(0,mu.alt-d*.8);VE.forEach((v,i)=>{if(i!=cur&&i<3){if(camion.some(k=>k.forza>0&&D(k.x,k.z,v.x,v.z)<7)&&!(i==1&&ra.stab))urti(v,ostacoli(v));v.v=0;v.w=0;v.st*=.9}});if(cur==0)muletto(d,os);else if(cur==1)ragno(d,os);else if(cur==2)bobcat(d,os);else piedi(d,os);if(cur!=1){ra.vx=ra.vz=0;raGambe(ra,d)}
   parco.forEach(v=>{if(!v.stab&&camion.some(k=>k.forza>0&&D(k.x,k.z,v.x,v.z)<7))urti(v,ostacoli(v))});
-  fisicaCarichi(d,os);masse(d);oziare(d);ronda(d);if(ab)passoAb(d);if(gio)passoGio(d);if(inPv())pvPasso(d);if(inPed())passoPed(d);ndPasso(d);if(ospite)ospiteStep(d);else mondoVivo(d,car&&!soc);cadono(d);
+  fisicaCarichi(d,os);masse(d);rnPasso();oziare(d);ronda(d);if(ab)passoAb(d);if(gio)passoGio(d);if(inPv())pvPasso(d);if(inPed())passoPed(d);ndPasso(d);if(ospite)ospiteStep(d);else mondoVivo(d,car&&!soc);cadono(d);
   if(car){passoCarico(d);if(!soc){stepParts(d);return}}
   if(!ospite)arrivi(d);
   stepParts(d);}
@@ -4180,7 +4189,7 @@ function rete(t){if(!inTurno){ospite='';etaT=0;return}let c='';for(const[k,a]of 
   if(![...altri].some(([k,a])=>a.r&&k!==ospite&&t-a.tb<3e3&&k<ioP))diventaCapo()}
 /* il piazzale del capofila non si ferma se lui apre una finestra o fa la gara */
 const garaInCorso=()=>inGara()&&gara.st!='fine'||[...altri.values()].some(a=>a.q&&a.q[1]==2);
-function mondo(d){const oz=ozio;OBSP=ostP();if(!garaInCorso())tempo-=d;T+=d;pedane_(d);cose(d);rotti(d);fisicaCarichi(d,ostacoli(VE[cur]));masse(d);ozio=0;mondoVivo(d,false);cadono(d);arrivi(d);ozio=oz}
+function mondo(d){const oz=ozio;OBSP=ostP();if(!garaInCorso())tempo-=d;T+=d;pedane_(d);cose(d);rotti(d);fisicaCarichi(d,ostacoli(VE[cur]));masse(d);rnPasso();ozio=0;mondoVivo(d,false);cadono(d);arrivi(d);ozio=oz}
 function reteMondo(d){if(!inTurno||finito||!insieme()&&!(gpz&&gpz.den)||run&&!gv)return;ospite?ospiteStep(d):mondo(d);}
 </script>
 <script>
@@ -4370,7 +4379,7 @@ function finePro(o){o.pro=null;if(firmaDi===o)firmaDi=null;if(o===ant){o.su=true
 /* --- chiacchiere da spogliatoio: botta e risposta tra chi è vicino --- */
 const DIAL=[['Aò, buongiorno un par de ciufoli!','Parla piano, che so’ le cinque e cinquantacinque'],['Chi l’ha finito er caffè?','Guarda che io manco l’ho visto'],['Fa ’n freddo che se gelano le forche','Mettete la felpa, no er gilet de ferragosto'],['Oggi er ragno lo guido io','Seh, come ieri: hai preso pure er cassone'],['Chi ha lasciato ’ste scarpe qua?','So’ le tue, a rimbambito'],['Hai firmato?','Io firmo alle sei e quattro, pe’ principio'],['Me so’ svejato co’ ’n piede solo','E coll’artro ndo’ stai?'],['Ma ’ndo’ sta la mia tuta?','In lavatrice da martedì'],['Ieri ho fatto le due','Se vede: c’hai le borse che pare er mercato'],['Chi me presta ’n par de guanti?','Quelli de ieri nun l’hai più ridati'],['Oggi viaggi ce ne stanno?','Aspetta che scrive Alex'],['Ermanno a che ora arriva?','Verso le otto. Fino a allora se respira'],['Stamattina c’ho ’n’aura che spavento','Quella è la doccia che nun hai fatto'],['Er fantacalcio?','Nun ne parlamo, m’ha segnato er portiere avversario'],['Chi ha spento er termosifone?','Er medesimo che ha aperto la finestra'],['Me fa male la schiena','Dalla domenica sur divano, immagino'],['Daje che è quasi venerdì','È giovedì? Ah no, manco quello']];
 let dial=null;
-function parlottio(d){if(dial&&(dial.t-=d)<0){bolla(dial.o,dial.s,'ciao',2.5,2.2);dial=null}if((iniT-=d)>0)return;iniT=3.4+Math.random()*2.6;const v=VE[cur],l=genteSp().filter(o=>!o.ab&&o.st!='ko'&&inSpo(o.x,o.z)&&D(o.x,o.z,v.x,v.z)<7.5);if(!l.length)return;const a=pick(l),b=l.filter(o=>o!==a).sort((p,q)=>D(p.x,p.z,a.x,a.z)-D(q.x,q.z,a.x,a.z))[0];const L=dialoghi();let i;do i=Math.random()*L.length|0;while(i===ini.ul);ini.ul=i;bolla(a,L[i][0],'ciao',2.7,2.2);if(b)dial={o:b,s:L[i][1],t:1.7}}
+function parlottio(d){if(dial&&(dial.t-=d)<0){bolla(dial.o,dial.s,'ciao',2.5,2.2);dial=null}if((iniT-=d)>0)return;iniT=3.4+Math.random()*2.6;const v=VE[cur],l=genteSp().filter(o=>!o.ab&&o.st!='ko'&&inSpo(o.x,o.z)&&D(o.x,o.z,v.x,v.z)<7.5);if(!l.length)return;let a=pick(l),b=l.filter(o=>o!==a).sort((p,q)=>D(p.x,p.z,a.x,a.z)-D(q.x,q.z,a.x,a.z))[0];const L=dialoghi();let i;do i=Math.random()*L.length|0;while(i===ini.ul);const vo=smDialogo(L,l.map(o=>({o,pg:pgDi(o)})),k=>k===ini.ul);if(vo){i=vo.k;a=vo.p[0].o;b=vo.p[1].o}ini.ul=i;bolla(a,L[i][0],'ciao',2.7,2.2);if(b)dial={o:b,s:L[i][1],t:1.7}}
 /* --- su ogni telefono: firma, orari, messaggi del mattino --- */
 const NOMEG=()=>PGN[Math.max(0,sv.pg)];
 const ADDOSSO=()=>pick([`${NOMEG()}, ti vedo. Alle 6:05 il foglio era in bianco.`,`${NOMEG()}, oggi ti conto pure i passi.`,`Qualcuno vede ${NOMEG()} lavorare? Io ancora no.`,`${NOMEG()}, domani la sveglia te la porto io.`,`${NOMEG()}, vengo a vedere cosa stai facendo.`]);
@@ -5013,6 +5022,104 @@ const api={B,corpo,scat,cil,sfe,passo,agg,qh,yaw,sveglia,add,sub,len,mv,mt,col,m
 return api})();
 </script>
 <script>
+/* ===== JOLT PHYSICS al posto del nostro motore =====
+   Stessa porta d'ingresso di sempre (FX.passo): masse.js e gli altri file non sanno chi fa i conti. La verità sta nei corpi di FX.B
+   (b.p, b.q, b.v, b.w, b.sl): prima del passo Jolt riceve quello che il gioco ha cambiato, dopo restituisce ciò che si è mosso.
+   La libreria sta in un file a parte (jolt.js accanto alla pagina) e arriva a gioco avviato. Finché non c'è, o se il telefono non
+   la regge, o se va in errore, lavora il motore vecchio di fisica.js: stessi corpi, nessuna interruzione. */
+FX.motore='nostro';FX.joltErr='';
+function joltMotore(J){
+const MURI=0,COSE_=1,ATT=2,NO=J.EActivation_DontActivate,SI=J.EActivation_Activate;
+const im=new J.JoltSettings(),of=new J.ObjectLayerPairFilterTable(3);of.EnableCollision(COSE_,MURI);of.EnableCollision(COSE_,COSE_);of.EnableCollision(COSE_,ATT);
+const bf=new J.BroadPhaseLayerInterfaceTable(3,2),l0=new J.BroadPhaseLayer(0),l1=new J.BroadPhaseLayer(1);bf.MapObjectToBroadPhaseLayer(MURI,l0);bf.MapObjectToBroadPhaseLayer(COSE_,l1);bf.MapObjectToBroadPhaseLayer(ATT,l1);J.destroy(l0);J.destroy(l1);
+im.mMaxBodies=3000;im.mMaxBodyPairs=8192;im.mMaxContactConstraints=4096;im.mObjectLayerPairFilter=of;im.mBroadPhaseLayerInterface=bf;im.mObjectVsBroadPhaseLayerFilter=new J.ObjectVsBroadPhaseLayerFilterTable(bf,2,of,3);
+const jo=new J.JoltInterface(im);J.destroy(im);const sis=jo.GetPhysicsSystem(),bi=sis.GetBodyInterface();
+const P=new J.RVec3(0,0,0),Q=new J.Quat(0,0,0,1),V=new J.Vec3(0,0,0),W=new J.Vec3(0,0,0);
+V.Set(0,-9.8,0);sis.SetGravity(V);
+{const s=sis.GetPhysicsSettings();s.mPenetrationSlop=.004;s.mSpeculativeContactDistance=.02;s.mMinVelocityForRestitution=.9;s.mPointVelocitySleepThreshold=.14;s.mTimeBeforeSleep=.45;sis.SetPhysicsSettings(s)}
+/* --- forme: il baricentro è sempre lo zero del corpo, come nel motore vecchio --- */
+function pezzo(p,i){const h=p.h,cr=Math.min(.02,Math.min(h[0],h[1],h[2])*.4);let s;if(p.t==2)s=new J.SphereShape(p.r);else if(p.t==1)s=new J.CylinderShape(h[1],p.r,cr);else{V.Set(h[0],h[1],h[2]);s=new J.BoxShape(V,cr)}s.SetUserData(i);return s}
+function forma(parti){let s;const c=parti[0].c;if(parti.length==1&&!c[0]&&!c[1]&&!c[2]){s=pezzo(parti[0],0);s.AddRef();return s}
+  const g=new J.StaticCompoundShapeSettings();Q.Set(0,0,0,1);parti.forEach((p,i)=>{const f=pezzo(p,i);V.Set(p.c[0],p.c[1],p.c[2]);g.AddShapeShape(V,Q,f,i)});
+  const r=g.Create();if(r.HasError())throw new Error('forma');const k=r.Get();k.AddRef();J.destroy(g);const m=k.GetCenterOfMass();V.Set(-m.GetX(),-m.GetY(),-m.GetZ());s=new J.OffsetCenterOfMassShape(k,V);s.AddRef();k.Release();return s}
+/* --- corpi di Jolt: r = {b corpo nostro, id, tipo, ...} --- */
+const diPt=new Map(),recs=new Set();let giro=0;
+const DOF=J.EAllowedDOFs_TranslationX|J.EAllowedDOFs_TranslationZ|J.EAllowedDOFs_RotationY,DRI=DOF|J.EAllowedDOFs_TranslationY;
+const mette=b=>{P.Set(b.p[0],b.p[1],b.p[2]);const q=b.q,l=Math.hypot(q[0],q[1],q[2],q[3])||1;Q.Set(q[0]/l,q[1]/l,q[2]/l,q[3]/l)};
+/* tipo: 0 fermo per sempre o carico già sistemato, 1 mosso da qualcuno, 2 libero */
+function nasce(b,tipo,lay){const s=forma(b.parti);mette(b);const c=new J.BodyCreationSettings(s,P,Q,tipo==2?J.EMotionType_Dynamic:tipo?J.EMotionType_Kinematic:J.EMotionType_Static,lay);
+  c.mFriction=b.fr;c.mRestitution=b.re;c.mLinearDamping=.12;/* le cose tonde frenano come prima: l'inerzia vera è minore di quella del motore vecchio */c.mAngularDamping=b.rot?b.rot*(b.parti[0].t==2?1.35:1.2):.5;c.mMaxLinearVelocity=22;c.mMaxAngularVelocity=14;
+  if(b.k!='muro'){c.mAllowDynamicOrKinematic=true;c.mOverrideMassProperties=J.EOverrideMassProperties_CalculateInertia;c.mMassPropertiesOverride.mMass=b.m||100;c.mMotionQuality=b.k=='att'?J.EMotionQuality_Discrete:J.EMotionQuality_LinearCast}
+  if(b.oriz){c.mAllowedDOFs=DOF;c.mGravityFactor=0;c.mLinearDamping=0;c.mAngularDamping=0}else if(b.vert)c.mAllowedDOFs=DRI;
+  const j=bi.CreateBody(c);J.destroy(c);s.Release();if(!j||!J.getPointer(j))throw new Error('troppi corpi');
+  const r={b,j,id:j.GetID(),pt:J.getPointer(j),tipo,lay,su:false,giro,u:new Float64Array(13),mos:0,sy:b.parti.length>3?b.parti[3].c[1]:0};diPt.set(r.pt,r);recs.add(r);b.jr=r;return r}
+function muore(r){if(r.su)bi.RemoveBody(r.id);bi.DestroyBody(r.id);diPt.delete(r.pt);recs.delete(r);if(r.b.jr===r)r.b.jr=null}
+const togli_=r=>{if(r.su){bi.RemoveBody(r.id);r.su=false}};
+const cambia=(r,tipo,lay)=>{if(r.lay!==lay){bi.SetObjectLayer(r.id,lay);r.lay=lay}if(r.tipo!==tipo){bi.SetMotionType(r.id,tipo==2?J.EMotionType_Dynamic:tipo?J.EMotionType_Kinematic:J.EMotionType_Static,NO);r.tipo=tipo}};
+const segna=r=>{const u=r.u,b=r.b;u[0]=b.p[0];u[1]=b.p[1];u[2]=b.p[2];u[3]=b.q[0];u[4]=b.q[1];u[5]=b.q[2];u[6]=b.q[3];u[7]=b.v[0];u[8]=b.v[1];u[9]=b.v[2];u[10]=b.w[0];u[11]=b.w[1];u[12]=b.w[2]};
+const spostato=r=>{const u=r.u,p=r.b.p,q=r.b.q;return u[0]!==p[0]||u[1]!==p[1]||u[2]!==p[2]||u[3]!==q[0]||u[4]!==q[1]||u[5]!==q[2]||u[6]!==q[3]};
+const spinto=r=>{const u=r.u,v=r.b.v,w=r.b.w;return u[7]!==v[0]||u[8]!==v[1]||u[9]!==v[2]||u[10]!==w[0]||u[11]!==w[1]||u[12]!==w[2]};
+const vel=(r,v,w)=>{V.Set(v[0],v[1],v[2]);W.Set(w[0],w[1],w[2]);bi.SetLinearAndAngularVelocity(r.id,V,W)};
+/* chi si muove da sé: mezzi, persone, camion, carico sulle forche, cose mosse da un altro telefono */
+function guidato(b,d,lay){let r=b.jr;if(!r)r=nasce(b,1,lay);cambia(r,1,lay);r.giro=giro;mette(b);const sp=Math.hypot(b.v[0],b.v[1],b.v[2]),sw=Math.abs(b.w[1]);r.lento=sp+sw*.4<=.04;
+  if(!r.su){bi.SetPositionAndRotation(r.id,P,Q,NO);bi.AddBody(r.id,NO);r.su=true;vel(r,[0,0,0],[0,0,0]);r.mos=0}
+  else if(spostato(r)){const u=r.u,s=Math.hypot(b.p[0]-u[0],b.p[1]-u[1],b.p[2]-u[2]);if(s>16*d+.05){bi.SetPositionAndRotation(r.id,P,Q,NO);vel(r,[0,0,0],[0,0,0]);r.mos=0}else{bi.MoveKinematic(r.id,P,Q,d);r.mos=1}}
+  else if(r.mos){vel(r,[0,0,0],[0,0,0]);r.mos=0}
+  segna(r)}
+/* il mezzo (o la persona) che guidi: ha il suo peso, quindi sente quanto pesa ciò che spinge */
+function mio(a,d){let r=a.jr;if(!r)r=nasce(a,2,ATT);r.giro=giro;r.lento=FX.len(a.v)+Math.abs(a.w[1])*.4<=.04;const p=a.p;a.p=[p[0]-a.v[0]*d,p[1],p[2]-a.v[2]*d];mette(a);a.p=p;
+  bi.SetPositionAndRotation(r.id,P,Q,NO);if(!r.su){bi.AddBody(r.id,SI);r.su=true}vel(r,[a.v[0],0,a.v[2]],a.w);if(r.lento)bi.DeactivateBody(r.id);else bi.ActivateBody(r.id)}
+/* le forche salgono e scendono: la forma si rifà quando si sono spostate di un centimetro */
+function forche(b){const r=b.jr;if(!r||b.parti.length<5||Math.abs(b.parti[3].c[1]-r.sy)<.01)return;r.sy=b.parti[3].c[1];const s=forma(b.parti);bi.SetShape(r.id,s,r.tipo==2,NO);s.Release()}
+/* --- contatti --- */
+let ev=[];const asc=new J.ContactListenerJS(),SI_=J.ValidateResult_AcceptAllContactsForThisBodyPair,UNO=J.ValidateResult_AcceptContact,NO1=J.ValidateResult_RejectContact,NOT=J.ValidateResult_RejectAllContactsForThisBodyPair;
+asc.OnContactValidate=(p1,p2,o,cp)=>{let r=diPt.get(p1),q=diPt.get(p2),f=0;if(!r||!q)return SI_;if(q.tipo==1||q.b.k=='att'){const t=r;r=q;q=t;f=1}if(r.tipo!=1&&r.b.k!='att')return SI_;
+  const a=r.b,b=q.b;if(q.tipo!=2||b.k=='att')return NOT;if(a.filtro&&a.filtro(b))return NOT;
+  /* chi dorme non si sveglia per chi è fermo o per chi si vede solo di riflesso dalla rete */
+  if((a.quiet||r.lento)&&!q.j.IsActive())return NOT;
+  if(a.k!='att'||!a.parti.some(x=>x.sen))return SI_;const c=J.wrapPointer(cp,J.CollideShapeResult),P_=a.parti[r.j.GetShape().GetSubShapeUserData(f?c.mSubShapeID2:c.mSubShapeID1)];return P_&&P_.sen&&P_.sen(b)?NO1:UNO};
+asc.OnContactAdded=(p1,p2,mp)=>{const r=diPt.get(p1),q=diPt.get(p2);if(!r&&!q||ev.length>60)return;const m=J.wrapPointer(mp,J.ContactManifold),n=m.mWorldSpaceNormal,nx=n.GetX(),ny=n.GetY(),nz=n.GetZ(),c=m.GetWorldSpaceContactPointOn1(0),x=c.GetX(),y=c.GetY(),z=c.GetZ();
+  const v=(k,s)=>{if(!k||!k.tipo)return 0;const p=k.j.GetCenterOfMassPosition(),X=x-p.GetX(),Y=y-p.GetY(),Z=z-p.GetZ(),w=k.j.GetAngularVelocity(),a=w.GetX(),b=w.GetY(),c=w.GetZ(),l=k.j.GetLinearVelocity();return s*((l.GetX()+b*Z-c*Y)*nx+(l.GetY()+c*X-a*Z)*ny+(l.GetZ()+a*Y-b*X)*nz)},u=v(r,1)+v(q,-1);if(u>1)ev.push([r?r.b:null,q?q.b:null,u,[x,y,z]])};
+asc.OnContactPersisted=()=>{};asc.OnContactRemoved=()=>{};sis.SetContactListener(asc);
+/* --- terreno --- */
+{const c=new J.BodyCreationSettings((V.Set(150,1,150),new J.BoxShape(V,.02)),(P.Set(0,-1,0),P),(Q.Set(0,0,0,1),Q),J.EMotionType_Static,MURI);c.mFriction=.62;c.mRestitution=.1;bi.AddBody(bi.CreateBody(c).GetID(),NO);J.destroy(c)}
+/* --- muri e cassoni fermi: un corpo solo per ogni posto, anche se il gioco rifà l'oggetto ogni volta --- */
+const mur=new Map();
+function muri(l){for(const o of l){let k=o.jk;if(!k||k.x!==o.x||k.z!==o.z||k.a!==o.a||k.h!==o.alto)k=o.jk={x:o.x,z:o.z,a:o.a,h:o.alto,s:[o.x,o.z,o.a||0,o.r||0,o.hw||0,o.hd||0,o.wall?1:0,o.low?1:0,o.alto||0].join()};
+    let r=mur.get(k.s);if(!r){o.fx_=null;const b=FX.muro(o);r=nasce(b,0,MURI);bi.AddBody(r.id,NO);r.su=true;mur.set(k.s,r)}r.giro=giro}}
+const zero=()=>[0,0,0];
+function passo(d,attori,ost){const B=FX.B;let vivo=attori.length>0;if(!vivo)for(const b of B)if(!b.off&&(!b.sl||b.tenuto)){vivo=true;break}if(!vivo)return;
+  giro++;muri(ost);
+  for(const b of B){let r=b.jr;if(b.off){if(r){togli_(r);r.giro=giro}continue}
+    if(b.tenuto){guidato(b,d,ATT);continue}
+    const tipo=b.im?2:0,lay=tipo?COSE_:MURI;if(!r)r=nasce(b,tipo,lay);r.giro=giro;cambia(r,tipo,lay);
+    if(!r.su){mette(b);bi.SetPositionAndRotation(r.id,P,Q,NO);if(tipo)vel(r,b.v,b.w);bi.AddBody(r.id,tipo&&!b.sl?SI:NO);r.su=true;segna(r);continue}
+    if(spostato(r)){mette(b);bi.SetPositionAndRotation(r.id,P,Q,NO)}
+    if(!tipo){segna(r);continue}
+    if(b.sl){if(bi.IsActive(r.id))bi.DeactivateBody(r.id)}else{if(spinto(r))vel(r,b.v,b.w);if(!bi.IsActive(r.id))bi.ActivateBody(r.id)}segna(r)}
+  for(const a of attori){const din=a.im?2:1;if(a.jr&&a.jr.tipo!=din)muore(a.jr);forche(a);if(din==2)mio(a,d);else guidato(a,d,ATT)}
+  for(const r of recs)if(r.giro!==giro){if(r.b.k=='muro')mur.forEach((x,k)=>{if(x===r)mur.delete(k)});muore(r)}
+  ev=[];jo.Step(d,d>.0105?2:1);
+  for(const a of attori)if(a.im&&!a.jr.lento){const v=a.jr.j.GetLinearVelocity();a.v=[v.GetX(),0,v.GetZ()]}
+  const dor=[];for(const b of B){const r=b.jr;if(b.off||b.tenuto||!b.im||!r)continue;const att=bi.IsActive(r.id);if(!att&&b.sl)continue;
+    if(b.sl){b.sl=0;b.t=0;b.vita=5}
+    bi.GetPositionAndRotation(r.id,P,Q);b.p=[P.GetX(),P.GetY(),P.GetZ()];b.q=[Q.GetX(),Q.GetY(),Q.GetZ(),Q.GetW()];
+    bi.GetLinearAndAngularVelocity(r.id,V,W);b.v=[V.GetX(),V.GetY(),V.GetZ()];b.w=[W.GetX(),W.GetY(),W.GetZ()];segna(r);
+    if(!isFinite(b.p[0]+b.p[1]+b.p[2]+b.q[3]))throw new Error('numeri');
+    b.p[0]=clamp(b.p[0],-44,30);b.p[2]=clamp(b.p[2],-42.5,77.5);if(b.p[1]<-.5){b.p[1]=b.cy;b.v[1]=0}FX.agg(b);
+    if(!att||b.vita&&(b.vita-=d)<0&&FX.len(b.v)<.6){b.sl=1;b.v=zero();b.w=zero();b.t=0;dor.push(b)}}
+  for(const b of dor)FX.dorme&&FX.dorme(b);
+  const e=ev;ev=[];for(const x of e)FX.urto&&FX.urto(...x)}
+return{passo,sis,recs,mur}}
+/* --- scambio dei motori e caricamento --- */
+let JO=null;
+{const vecchio=FX.passo;FX.passo=(d,a,o)=>{if(JO){try{return JO.passo(d,a,o)}catch(e){JO=null;FX.motore='nostro';FX.joltErr=String(e&&e.stack||e).slice(0,400);console.warn('Jolt fermato: '+FX.joltErr);for(const b of FX.B)b.jr=null}}return vecchio(d,a,o)}}
+const joltVia=()=>{JO=null;FX.motore='nostro';for(const b of FX.B)b.jr=null};
+function joltCarica(){if(typeof WebAssembly!='object'||window.NOJOLT||!(window.PONTE||window.PROVA))return;const s=document.createElement('script');s.async=true;s.src='jolt.js'+(location.protocol=='file:'?'':'?v=1.1.2');s.onerror=()=>{FX.joltErr='non arrivata'};
+  s.onload=()=>{const f=window.JoltInit;delete window.JoltInit;f().then(J=>{JO=joltMotore(J);FX.motore='jolt'}).catch(e=>{FX.joltErr=String(e&&e.stack||e).slice(0,400);console.warn('Jolt non parte: '+FX.joltErr)})};document.head.append(s)}
+if(document.readyState=='complete')joltCarica();else addEventListener('load',joltCarica);
+</script>
+<script>
 /* ===== COLLEGA LA FISICA AL GIOCO: chi è pesante, chi spinge, cosa crolla, chi vola ===== */
 const PORTATE_=[1600,4600,950,45]; // quanto riescono a spingere muletto, ragno, bobcat, persona: il resto fa da ostacolo e si sposta solo con la botta
 const pesaMez=v=>[4200,14000,2600][v.i],DIMZ=[[.62,1.3],[1.15,2],[.74,1.3]];
@@ -5579,7 +5686,7 @@ function vai(o,x,z,v,d){if(D(o.x,o.z,x,z)<9)[x,z]=vaiLibero(o,x,z);const l=Math.
   if(!p||D(p.x,p.z,x,z)>.9){const vec=p;p=o.pp={x,z,L:vec&&vec.L&&D(vec.x,vec.z,x,z)<5?vec.L:null,b:l,w:0,n:0,c:l>1.6?1:0,att:0}}
   if(p.att>0)p.att-=d;
   /* serve la strada: la retta è chiusa, o non si avanza da un po' */
-  if((p.c||p.w>(p.n?1.6:.8)||p.w>.3&&p.L&&p.L.length&&!paRetta(paGriglia(),o.x,o.z,...p.L[0]))&&p.att<=0&&T-paU>.02){paU=T;const A=paGriglia();if(p.c&&paRetta(A,o.x,o.z,x,z)){p.c=0;p.L=null}else{p.c=0;p.L=paStrada(o.x,o.z,x,z);p.n++;p.w=0;p.b=1e9;p.att=.7;if(!p.L)p.L=[]}}
+  if((p.c||p.w>(p.n?1.6:.8)||p.w>.3&&p.L&&p.L.length&&!rnDritta(o.x,o.z,...p.L[0]))&&p.att<=0&&T-paU>.02){paU=T;if(p.c&&rnDritta(o.x,o.z,x,z)){p.c=0;p.L=null}else{p.c=0;p.L=rnStrada(o.x,o.z,x,z);p.n++;p.w=0;p.b=1e9;p.att=.7;if(!p.L)p.L=[]}}
   let tx=x,tz=z;if(p.L&&p.L.length){[tx,tz]=p.L[0];if(D(o.x,o.z,tx,tz)<.4){p.L.shift();p.b=1e9;if(p.L.length)[tx,tz]=p.L[0];else{tx=x;tz=z}}}
   const dx=tx-o.x,dz=tz-o.z,m=Math.hypot(dx,dz)||1e-6;if(m<p.b-.03){p.b=m;p.w=0}else p.w+=d;
   /* il punto sta dentro un ostacolo: vicino basta. Se proprio non passa, dopo qualche tentativo tira dritto */
@@ -5587,6 +5694,55 @@ function vai(o,x,z,v,d){if(D(o.x,o.z,x,z)<9)[x,z]=vaiLibero(o,x,z);const l=Math.
   const fan=p.n>3;if(p.n>3&&(p.f=(p.f||0)+d)>2){p.n=1;p.f=0;p.c=1}
   const a=Math.atan2(dx,dz);o.h+=Math.atan2(Math.sin(a-o.h),Math.cos(a-o.h))*Math.min(1,d*7);const s=Math.min(m,v*d);let nx=o.x+dx/m*s,nz=o.z+dz/m*s;
   if(!fan)for(const q of OBSP){const e=fuori(nx,nz,.33,q);if(e){nx+=e[0]*1.02+dz/m*s*.5;nz+=e[1]*1.02-dx/m*s*.5}}o.x=nx;o.z=nz;o.f+=s*3.4;return false}
+</script>
+<script>
+/* ===== RECAST NAVIGATION per i percorsi a piedi =====
+   Sostituisce la ricerca della strada di passi.js (paStrada) e il controllo «la linea retta è libera». La griglia di passi.js resta:
+   la usano ordine.js, macchie.js e altri per sapere quali punti sono raggiungibili, ed è la riserva finché Recast non è pronto o se si ferma.
+   Il suolo è una rete di poligoni; muri, cassoni, mezzi e oggetti sono ostacoli che si aggiungono e si tolgono, e si rifà solo il pezzo toccato. */
+let RNAV=null;const rnM={motore:'griglia',err:''};/* quanto si sta larghi dagli ostacoli (chi cammina è largo .33) */
+function recastMotore({NavMeshQuery,generateTileCache},RNR=.42,extra=null){
+  /* suolo: le caselle dentro la recinzione, unite in strisce */
+  const S=[],I=[];for(let j=0;j<PH;j++){let da=-1;for(let i=0;i<=PW;i++){const x=PX0+i*PC,z=PZ0+j*PC,ok=i<PW&&!(z>78.2&&!ingFuori(x,z)||z<56&&!dentro(x,z));if(ok){if(da<0)da=i}else if(da>=0){const a=PX0+(da-.5)*PC,b=PX0+(i-.5)*PC,c=z-PC/2,e=z+PC/2,n=S.length/3;S.push(a,0,c,b,0,c,b,0,e,a,0,e);I.push(n,n+2,n+1,n,n+3,n+2);da=-1}}}
+  const g=generateTileCache(S,I,{cs:.2,ch:.2,tileSize:40,walkableRadius:0,walkableHeight:4,walkableClimb:1,maxSimplificationError:1.1,expectedLayersPerTile:1,maxObstacles:2048,bounds:[[PX0-1,-1,PZ0-1],[PX0+PW*PC+1,3,PZ0+PH*PC+1]]});
+  if(!g.success)throw new Error(g.error||'suolo');const tc=g.tileCache,nm=g.navMesh,q=new NavMeshQuery(nm,{maxNodes:4096});
+  const ost=new Map(),coda=[];let giro=0,pronto=false,sT=-1e9;
+  /* un ostacolo tocca al massimo 8 riquadri: quelli lunghi si spezzano */
+  const pezzi=o=>{if(o.r)return[{x:o.x,z:o.z,r:o.r+RNR}];const a=o.a||0,s=Math.sin(a),c=Math.cos(a),nu=Math.ceil(o.hw/3.5),nv=Math.ceil(o.hd/3.5),l=[];for(let i=0;i<nu;i++)for(let j=0;j<nv;j++){const u=((i+.5)/nu*2-1)*o.hw,v=((j+.5)/nv*2-1)*o.hd;l.push({x:o.x+u*c+v*s,z:o.z-u*s+v*c,hw:o.hw/nu+RNR,hd:o.hd/nv+RNR,a})}return l};
+  /* cosa è cambiato rispetto all'ultima volta */
+  function guarda(){giro++;sT=T;const visto=o=>{if(!(o.r||o.hw>0&&o.hd>0)||o.x>200||!isFinite(o.x+o.z))return;const k=[o.x.toFixed(1),o.z.toFixed(1),(o.a||0).toFixed(2),(o.r||0).toFixed(2),(o.hw||0).toFixed(2),(o.hd||0).toFixed(2)].join();let e=ost.get(k);if(!e){e={ref:[]};ost.set(k,e);for(const p of pezzi(o))coda.push([e,p])}e.g=giro};
+    for(const o of OBS)if(!o.cosa)visto(o);for(const o of OBSP)if(o.cosa||!OBS.includes(o))visto(o);if(extra)for(const o of extra())visto(o);
+    ost.forEach((e,k)=>{if(e.g!==giro){ost.delete(k);e.via=1;for(const r of e.ref)coda.push([null,r]);e.ref=[]}})}
+  /* rifà un po' di suolo alla volta, per non far scattare il gioco */
+  function lavora(ms){const t0=performance.now();for(;;){let n=0;while(coda.length&&n<40){const[e,p]=coda[0];if(e&&e.via){coda.shift();continue}if(e){const r=p.r?tc.addCylinderObstacle({x:p.x,y:-.5,z:p.z},p.r,2):tc.addBoxObstacle({x:p.x,y:.5,z:p.z},{x:p.hw,y:1,z:p.hd},p.a);if(!r.success)break;e.ref.push(r.obstacle)}else if(!tc.removeObstacle(p).success)break;coda.shift();n++}
+      const u=tc.update(nm);if(!u.success)throw new Error('suolo '+u.status);if(u.upToDate&&!coda.length){pronto=true;return true}if(u.upToDate&&!n)throw new Error('troppi ostacoli');if(performance.now()-t0>ms)return false}}
+  const M={x:3.5,y:2,z:3.5},vicino=(x,z,m=M)=>{const r=q.findNearestPoly({x,y:0,z},{halfExtents:m});return r.success&&r.nearestRef?r:null},P0={x:.5,y:2,z:.5};
+  return{tc,nm,q,ost,coda,ok:()=>pronto,
+    passo(){if(T-sT>1||T<sT)guarda();if(coda.length||!pronto||M.l)M.l=!lavora(pronto?1.5:4)},tutto(){guarda();while(!lavora(1e3));M.l=false},
+    /* i punti dove girare, o null se di lì non si arriva */
+    strada(x0,z0,x1,z1){const a=vicino(x0,z0),b=vicino(x1,z1);if(!a||!b)return null;const c=q.findPath(a.nearestRef,b.nearestRef,a.nearestPoint,b.nearestPoint,{maxPathPolys:1024});if(!c.success||!c.polys.size)return null;
+      const arr=c.polys.get(c.polys.size-1)===b.nearestRef;let L=null;if(arr){const s=q.findStraightPath(a.nearestPoint,b.nearestPoint,c.polys,{maxStraightPathPoints:512});if(s.success){L=[];for(let i=0;i<s.straightPathCount;i++)L.push([s.straightPath.get(i*3),s.straightPath.get(i*3+2)])}s.straightPath.destroy();s.straightPathFlags.destroy();s.straightPathRefs.destroy()}
+      c.polys.destroy();if(L&&L.length>1&&Math.hypot(L[0][0]-x0,L[0][1]-z0)<.15)L.shift();return L},
+    dritta(x0,z0,x1,z1){const a=vicino(x0,z0,P0);if(!a||Math.hypot(a.nearestPoint.x-x0,a.nearestPoint.z-z0)>.12)return false;const r=q.raycast(a.nearestRef,a.nearestPoint,{x:x1,y:0,z:z1});return r.success&&r.t>=1}}}
+const rnFermo=e=>{RNAV=null;rnM.motore='griglia';rnM.err=String(e&&e.stack||e).slice(0,400);console.warn('Recast fermato: '+rnM.err)};
+function rnPasso(){rnMPasso();if(RNAV&&!gpz)try{RNAV.passo()}catch(e){rnFermo(e)}}
+/* chi chiede la strada passa di qui: Recast se è pronto, se no la griglia */
+function rnStrada(x0,z0,x1,z1){if(RNAV&&RNAV.ok())try{const L=RNAV.strada(x0,z0,x1,z1);if(L)return L/* varco troppo stretto per stare larghi: ci prova la griglia */}catch(e){rnFermo(e)}return paStrada(x0,z0,x1,z1)}
+function rnDritta(x0,z0,x1,z1){if(RNAV&&RNAV.ok())try{return RNAV.dritta(x0,z0,x1,z1)}catch(e){rnFermo(e)}return paRetta(paGriglia(),x0,z0,x1,z1)}
+/* --- il muletto del collega: la stessa rete ma larga quanto lui, e con pedane, cataste, colli e mezzi fermi come ostacoli.
+   Nasce nel menu, perché costa uno scattino, e si aggiorna solo mentre lui lavora. --- */
+let RNAVM=null,rnMR=null;const RNRM=.92;
+const rnMFermo=e=>{RNAVM=null;rnMR=null;rnM.err=String(e&&e.stack||e).slice(0,400);console.warn('Recast muletto fermato: '+rnM.err)};
+/* tolti lui, il suo carico, quello che sta andando a prendere, i pianali e le persone (per loro si ferma e aspetta) */
+const rnMOst=()=>{const p=mulo.p;return cmOst().filter(o=>o.t!=8&&o.o!==p&&!(p&&D(o.x,o.z,p.x,p.z)<2.1&&(p.load||p.cosa))&&o.o!==mulo.o)};
+function rnMPasso(){if(gpz||!mulo.p||!rnMR)return;try{if(!RNAVM)RNAVM=recastMotore(rnMR,RNRM,rnMOst);RNAVM.passo()}catch(e){rnMFermo(e)}}
+/* prossimo punto verso cui guidare per arrivare in x,z. Gli ultimi metri sono sempre diritti: lì si prende o si posa */
+function rnMuletto(p,q,x,z){if(!RNAVM||!RNAVM.ok())return[x,z];try{const l=D(p.x,p.z,x,z);if(l<2.4)return[x,z];
+  if(!(q.t<=T&&T-q.t<.5)){q.t=T;q.L=RNAVM.dritta(p.x,p.z,x,z)?null:RNAVM.strada(p.x,p.z,x,z)}
+  const L=q.L;while(L&&L.length>1&&D(p.x,p.z,...L[0])<.35)L.shift();return L&&L.length>1?L[0]:[x,z]}catch(e){rnMFermo(e);return[x,z]}}
+function recastCarica(){if(typeof WebAssembly!='object'||window.NORECAST||!(window.PONTE||window.PROVA))return;const s=document.createElement('script');s.async=true;s.src='recast.js'+(location.protocol=='file:'?'':'?v=0.44.0');s.onerror=()=>{rnM.err='non arrivata'};
+  s.onload=()=>{const f=window.RecastInit;delete window.RecastInit;f().then(R=>{RNAV=recastMotore(R);rnMR=R;setTimeout(()=>{try{RNAVM=RNAVM||recastMotore(R,RNRM,rnMOst)}catch(e){rnMFermo(e)}},400);rnM.motore='recast'}).catch(rnFermo)};document.head.append(s)}
+if(document.readyState=='complete')recastCarica();else addEventListener('load',recastCarica);
 </script>
 <script>
 /* ===== PARAMEDICI CON LA LETTIGA =====
@@ -5927,7 +6083,7 @@ function*cmPiano(k,R,O){const L=cmL(k),W=cmW(k),io=o=>o.cam&&(D(o.x,o.z,k.x,k.z)
   const min=(x,z,h)=>{let m=9;for(const f of[-.76,-.38,0,.38,.76]){const v=dist(x+Math.sin(h)*f*L,z+Math.cos(h)*f*L);if(v<m)m=v}return m},r0=clamp(min(k.x,k.z,k.h)-.05,W-.55,W+.16),lib=(x,z,h,q)=>min(x,z,h)>(q<5?r0:Math.min(W+.16,r0+.25));
   /* si rientra sulla strada solo dopo l'ostacolo, dove resta libera */
   const LL=cmL(k),bad=R.map(p=>O.some(o=>Math.abs(o.x-p[0])<9&&Math.abs(o.z-p[1])<9&&cmTocca(p[0],p[1],p[2],LL,W-.1,o)<0));let j=bad.indexOf(true);if(j<0)return null;const C=[];for(;j<R.length;j++)if(!bad[j]&&(!bad[j+1])&&(!bad[j+2])&&min(...R[j])>Math.min(r0,W-.1)-.1){C.push(R[j]);if(C.length>26)break}else if(C.length>7)break;else C.length=0;yield;if(!C.length)return null;
-  const ST=1.3,CU=k.rim?[0,.07,-.07,.12,-.12]:[0,.08,-.08,.165,-.165],H=[],N=[],vis=new Map(),eu=(x,z)=>{let m=1e9;for(let i=0;i<C.length;i+=3){const l=Math.hypot(C[i][0]-x,C[i][1]-z);if(l<m)m=l}return m},key=(x,z,h)=>Math.round(x/.75)+','+Math.round(z/.75)+','+((Math.round(h/.2618)%24+24)%24);
+  const ST=1.3,CU=k.rim?[0,.07,-.07,.12,-.12]:k.m=='po'?[0,.13,-.13,.26,-.26]:[0,.08,-.08,.165,-.165],H=[],N=[],vis=new Map(),eu=(x,z)=>{let m=1e9;for(let i=0;i<C.length;i+=3){const l=Math.hypot(C[i][0]-x,C[i][1]-z);if(l<m)m=l}return m},key=(x,z,h)=>Math.round(x/.75)+','+Math.round(z/.75)+','+((Math.round(h/.2618)%24+24)%24);
   const put=n=>{let i=H.length;H.push(n);while(i){const p=i-1>>1;if(H[p].t<=H[i].t)break;[H[p],H[i]]=[H[i],H[p]];i=p}},get=()=>{const r=H[0],l=H.pop();if(H.length){H[0]=l;let i=0;for(;;){let q=2*i+1;if(q>=H.length)break;if(q+1<H.length&&H[q+1].t<H[q].t)q++;if(H[i].t<=H[q].t)break;[H[i],H[q]]=[H[q],H[i]];i=q}}return r};
   put({x:k.x,z:k.z,h:k.h,g:0,t:eu(k.x,k.z),r:0,s:0,p:null});let n=0,fin=null;while(H.length&&n<6500){const q=get(),K=key(q.x,q.z,q.h);if(vis.has(K))continue;vis.set(K,1);if(++n%70==0)yield;
     const g=C.find(c=>Math.hypot(c[0]-q.x,c[1]-q.z)<1&&Math.abs(Math.sin((c[2]-q.h)/2))<.15);if(g){fin=q;q.i=g[3];break}
@@ -5936,13 +6092,13 @@ function*cmPiano(k,R,O){const L=cmL(k),W=cmW(k),io=o=>o.cam&&(D(o.x,o.z,k.x,k.z)
 /* chi parla e che cosa: vale su tutti i telefoni */
 function cmDice(k,m,o){k.bl={n:((k.bl&&k.bl.n)||0)%999+1,m,t:o?o.t:0,x:o?o.x:k.x,z:o?o.z:k.z}}
 function cmClac(k,due){if(!ac||!sv.audio)return;const v=VE[cur],l=gpz?99:D(k.x,k.z,v.x,v.z),q=.1*clamp(1-l/55,0,1);if(q<.006)return;tromba(ac,[185,233,277],true,q)(due?.22:.4);if(due)setTimeout(()=>{ac&&sv.audio&&tromba(ac,[185,233,277],true,q)(.6)},520)}
-let cmSay=-99;function cmEco(k){const b=k.bl;if(!b||k.blV===b.n)return;const primo=k.blV==null&&ospite;k.blV=b.n;if(primo&&b.m!=3)return;if(k.vp==null)k.vp=(k.id||0)%2?30:32;
+let cmSay=-99;function cmEco(k){const b=k.bl;if(!b||k.blV===b.n)return;const primo=k.blV==null&&ospite;k.blV=b.n;if(primo&&b.m!=3)return;k.vp=smI&&smI[34]?34:(k.id||0)%2?30:32;/* finché i camionisti non hanno la loro voce, quella della gente del porto */
   const F=b.m==1?b.t>=20?CMR:CMF[b.t]||CMR:b.m==2?CMG:b.m==3?CMB:b.m==4?CMZ:b.m==6?CMS:CMV;if(!gpz)bolla(k,F[b.n%F.length],b.m!=1&&b.m!=3?'ciao':'paro',2.8,3.5);if(b.m==1||b.m==3)cmClac(k,b.m==3);
   if(b.m==3&&inTurno&&T-cmSay>25){cmSay=T;(gpz?pzDi:say)(`Camion bloccato, zona ${cmPosto(b.x,b.z).toLowerCase()}: c’è ${cmNome(b.t)} da spostare`,7)}
   if(b.m==4&&!gpz&&D(VE[cur].x,VE[cur].z,b.x,b.z)<14&&ozio<20){daiAura(2);conta_grazie()}}
 const conta_grazie=()=>say('Strada libera: l’autista ti ringrazia, l’aura sale',3);
 /* il capofila, per ogni camion: a quanti metri c'è una cosa ferma sulla sua strada (99 = libera) */
-function cmGuarda(k,d){cmTempi(d);const c=k.cm||(k.cm={t:0,l:99,o:null,q:0});if(k.forza>0||k.m=='po'){c.o=null;c.l=99;return 99}
+function cmGuarda(k,d){cmTempi(d);const c=k.cm||(k.cm={t:0,l:99,o:null,q:0});if(k.forza>0){c.o=null;c.l=99;return 99}
   if((c.t-=d)<=0){c.t=.3;const O=cmOst(),R=cmStrada(k,34),p=cmPrimo(k,R.slice(0,20),O);
     if(!p){if(c.st&&c.o)cmDice(k,4,c.o);c.st=0;c.o=null;c.l=99;c.pi=null;c.q=0}
     else{if(c.o!==p.o.o){c.o=null;c.q=0;c.st=0;c.pi=null}c.l=p.j*.6;c.d={...p.o};if(c.l<9.5){if(!c.o){c.o=p.o.o;c.q=0;if(!(p.o.o.cmV>T-45&&p.o.o.cmV<=T)){p.o.o.cmV=T;cmDice(k,1,p.o)}}
@@ -6438,7 +6594,7 @@ function docParla(d){const io=inDoc(),L=docChi().filter(c=>c.o==='io'||D(c.o.x,c
     const al=q.p[(i+1)%q.p.length];q.t=docDici(c.o,q.r[i].replace('{a}',PGN[al.pg]))+.25;return 1}
   /* servono almeno due voci; la mia entra solo quando c'è un collega solo del computer, e mai se siamo in più giocatori: quelli parlano da sé */
   const umani=L.filter(c=>c.um).length,P=N.length>1?N.slice():N.length==1&&io&&umani==1?[N[0],L.find(c=>c.o==='io')]:[];if(P.length<2)return 0;if((docT-=d)>0||gesto.t>0)return N.length>1?1:0;
-  /* una volta su tre si parla d'amore */const am=Math.random()<.34&&DOCA.some((_,i)=>!docU.includes(1000+i));let k;do k=am?1000+(Math.random()*DOCA.length|0):Math.random()*DOCD.length|0;while(docU.includes(k));docU.push(k);if(docU.length>18)docU.shift();P.sort(()=>Math.random()-.5);docD={r:k>999?DOCA[k-1000]:DOCD[k],p:P.slice(0,3),i:0,t:0};return 1}
+  /* una volta su tre si parla d'amore */const am=Math.random()<.34&&DOCA.some((_,i)=>!docU.includes(1000+i));let k;do k=am?1000+(Math.random()*DOCA.length|0):Math.random()*DOCD.length|0;while(docU.includes(k));P.sort(()=>Math.random()-.5);/* con le voci accese: un discorso che i presenti sanno dire */let vo=null;for(const s of am?[1000,0]:[0,1000])if(!vo&&(vo=smDialogo(s?DOCA:DOCD,P,i=>docU.includes(s+i))))k=s+vo.k;docU.push(k);if(docU.length>18)docU.shift();docD={r:k>999?DOCA[k-1000]:DOCD[k],p:vo?vo.p:P.slice(0,3),i:0,t:0};return 1}
 /* quando la dico io con la ruota, risponde quello più vicino */
 function docRisp(k){const N=docChi().filter(c=>!c.um).sort((a,b)=>D(a.o.x,a.o.z,pe.x,pe.z)-D(b.o.x,b.o.z,pe.x,pe.z));docD=null;docT=3;if(N[0])docR={o:N[0].o,k,t:gesto.t+.3}}
 /* --- i colleghi vanno a lavarsi (solo chi tiene avanti il piazzale) --- */
@@ -7415,7 +7571,7 @@ const pulisci=t=>String(t).replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u20
 function scrivi(t,v){t=pulisci(t);if(!t)return;chatN++;chatU.push([chatN,t,v?1:0]);if(chatU.length>3)chatU.shift();mpT=0;bolle=bolle.filter(b=>b.o!=='io');bolle.push({o:'io',t,c:'ciao',s:2.5+t.length*.06,y:0});smParla('io',t,smPg('io'));if(v){riga('Tu',t);if(!vicini().length)say('Nessuno abbastanza vicino da leggerti',3);return}scriviG(Math.max(0,sv.pg),t);if(!inLinea())say('Nessun collega in linea in questo momento',3)}
 function riga(n,t){righe.push({n,t,s:9});if(righe.length>3)righe.shift();disRighe()}
 function disRighe(){const e=$('chf');e.textContent='';for(const r of righe){const p=document.createElement('p'),b=document.createElement('b');b.textContent=r.n+': ';p.append(b,r.t);e.append(p)}}
-function leggi(a,c){if(!Array.isArray(c))return;if(a.cn==null){a.cn=Math.max(0,...c.slice(-3).map(q=>Array.isArray(q)&&+q[0]||0));return}for(const m of c.slice(-3)){if(!Array.isArray(m)||!Number.isInteger(m[0]))continue;if(m[0]<=a.cn)continue;a.cn=m[0];const t=typeof m[1]=='string'?pulisci(m[1]):'';const v=VE[cur];if(!t||!inTurno||!a.r)continue;if(m[2]===1){const v=VE[cur];if(D(a.x,a.z,v.x,v.z)<VICINO){bolla(a,t,'ciao',3+t.length*.06,a.v==3?2.25:a.v==1?4.5:2.9);riga(PGN[a.pg],t);suono('giu')}continue}/* il messaggio arriva a tutti come notifica; da vicino si vede anche il fumetto */scriviG(a.pg,t);notifica(a.pg,t,1);if(D(a.x,a.z,v.x,v.z)<VICINO)bolla(a,t,'ciao',3+t.length*.06,a.v==3?2.25:a.v==1?4.5:2.9)}}
+function leggi(a,c){if(!Array.isArray(c))return;if(a.cn==null){a.cn=Math.max(0,...c.slice(-3).map(q=>Array.isArray(q)&&+q[0]||0));return}for(const m of c.slice(-3)){if(!Array.isArray(m)||!Number.isInteger(m[0]))continue;if(m[0]<=a.cn)continue;a.cn=m[0];const t=typeof m[1]=='string'?pulisci(m[1]):'';const v=VE[cur];if(!t||!inTurno||!a.r)continue;if(m[2]===1){const v=VE[cur];if(D(a.x,a.z,v.x,v.z)<VICINO){bolla(a,t,'ciao',3+t.length*.06,a.v==3?2.25:a.v==1?4.5:2.9,1);riga(PGN[a.pg],t);suono('giu')}continue}/* il messaggio arriva a tutti come notifica; da vicino si vede anche il fumetto */scriviG(a.pg,t);notifica(a.pg,t,1);if(D(a.x,a.z,v.x,v.z)<VICINO)bolla(a,t,'ciao',3+t.length*.06,a.v==3?2.25:a.v==1?4.5:2.9,1)}}
 const voceTesto=()=>({spenta:'Voce spenta',chiedo:'Chiedo il permesso...',pronta:'Voce attiva: in gioco tieni premuto Parla',negata:'Microfono non permesso su questo telefono: puoi scrivere e ascoltare',assente:'Dentro l’app di Claude si può solo ascoltare. Per parlare apri il link del gioco da Safari o Chrome'})[voce];
 /* pannello e pulsanti */
 function apriChat(){const p=$('cpan');if(!p.hidden)return chiudiChat();p.hidden=false;aChi(chiV)}
@@ -7429,7 +7585,7 @@ function prossimita(d){vPasso(d);const on=!!room&&inTurno&&run&&[...altri.values
   const V=$('voc');V.classList.toggle('viva',parla);testo(V,parla?'In onda':'Parla');V.style.setProperty('--l',parla?Math.min(1,livello*1.6):0);
   if(pacchi.length&&!parla&&performance.now()>fineP){pacchi=[];if(room)room.presence({a:null}).catch(()=>{})}
   if(righe.length){let c=false;for(const r of righe)r.s-=d;while(righe.length&&righe[0].s<0){righe.shift();c=true}if(c)disRighe()}
-  for(const a of altri.values())if(a.pv>0){a.pv-=d;if(!bolle.some(b=>b.o===a))bolla(a,'•••','ciao',.35,a.v==3?2.25:a.v==1?4.5:2.9)}}
+  for(const a of altri.values())if(a.pv>0){a.pv-=d;if(!bolle.some(b=>b.o===a))bolla(a,'•••','ciao',.35,a.v==3?2.25:a.v==1?4.5:2.9,1)}}
 </script>
 <script>
 /* ===== VOCE DI PROSSIMITÀ (solo sul sito) =====
@@ -8577,7 +8733,7 @@ function miSet(k,v){if(k=='ra')sv.vol=v;else(sv.mix||(sv.mix={}))[k]=v;if(ac&&mi
 /* un assaggio quando si lascia il cursore */
 function miProva(k){if(!ac||!sv.audio)return;if(k=='ef')suono('clacson');if(k=='ga')suUno('g3',.5);if(k=='ve')suUno('v1',.5)}
 function apriMix(torna){run=false;audioOn();const t=v=>v?v+'%':'spento';
-  finestra(`<h2>Mixer audio</h2><button data-a="au">${sv.audio?'Togli tutto l’audio':'Attiva l’audio'}</button><div class="mix">${MIX.map(([k,n,s])=>`<label class="vol"><span>${n}<b id="mi_${k}"></b></span>${s?`<small>${s}</small>`:''}<input data-k="${k}" type="range" min="0" max="100" step="5" aria-label="${n}"></label>`).join('')}</div><button data-a="re">Volumi di partenza</button><button class="gr" data-a="ok">Fatto</button>`,
+  finestra(`<h2>Mixer audio</h2><button data-a="au">${sv.audio?'Togli tutto l’audio':'Attiva l’audio'}</button><div class="mix">${MIX.map(([k,n,s])=>`<label class="vol"><span>${n}<b id="mi_${k}"></b></span>${s?`<small>${s}</small>`:''}<input data-k="${k}" type="range" min="0" max="100" step="5" aria-label="${n}"></label>`).join('')}</div><p><small>Alcune voci sono create con ElevenLabs (elevenlabs.io)</small></p><button data-a="re">Volumi di partenza</button><button class="gr" data-a="ok">Fatto</button>`,
    {au:()=>{sv.audio=sv.audio?0:1;if(!sv.audio&&mg)mg.gain.value=0;if(ac)for(const k in miG)miN(k);salva();apriMix(torna)},re:()=>{sv.mix={};sv.vol=.7;if(ac)for(const k in miG)miN(k);salva();apriMix(torna)},ok:()=>{salva();torna()}},gpz?'pzq':'');
   for(const e of $('fin').querySelectorAll('.mix input')){const k=e.dataset.k,v=()=>{testo($('mi_'+k),t(+e.value));e.style.setProperty('--v',e.value+'%')};e.value=Math.round(miV(k)*100);v();e.oninput=()=>{audioOn();miSet(k,e.value/100);v()};e.onchange=()=>{salva();seE('mix');miProva(k)}}}
 </script>
@@ -11243,7 +11399,7 @@ const GEN=[/* lavoro */15,16,20,/* a spasso */17,18,19],GES={ciao:['Buongiorno!'
  piano:['Piano, oh!','Ahò, ci sono io qui!','Attento!'],coda:['Allora, si va?','Dai che perdo la nave!','Con calma, eh!','Ma che succede lì davanti?'],
  duo:[['Hai visto che nave?','Pare un palazzo che cammina'],['Offri tu il caffè?','Ho offerto io ieri!'],['A che ora parte?','Alle nove. O alle dieci. Boh'],['Dove hai messo la macchina?','Speravo lo sapessi tu'],['Com’è pulito qui oggi','Sono passati quelli della spazzatrice'],['Andiamo a pesca domenica?','Se non mi sveglia mia suocera'],['Ti sei scottato?','Un’ora di sole, una!'],['Il pesce era buono?','Il conto meno']]};
 let geP=[],geB=[],geS=[],geR=null,geT=6,geI=0,geN=0,geU={n:0,t:-99,c:0},geCh=null;
-const geIo=()=>pt&&pt.pi||gpz,geDi=(o,t,y,s)=>{geB=[{o,t,c:'ciao',s:s||2+t.length*.055,y}];smParla(o,t,smPg(o))/* un fumetto alla volta, così si leggono */},geVoce=(o,k,y)=>geDi(o,pick(GES[k]),y);
+const geIo=()=>pt&&pt.pi||gpz,geDi=(o,t,y,s)=>{t=smScegli(o,t);geB=[{o,t,c:'ciao',s:s||2+t.length*.055,y}];smParla(o,t,smPg(o))/* un fumetto alla volta, così si leggono */},geVoce=(o,k,y)=>geDi(o,pick(GES[k]),y);
 /* punto del marciapiede, o null se lì non ci si può stare */
 function gePos(t,l,s){if(!t||s<3||s>t.l-3)return null;const p=pzDir(t,0,s),o=t.w/2+1.7,x=p[0]+Math.cos(p[2])*l*o,z=p[1]-Math.sin(p[2])*l*o;return!(pzB(x,z)&2)&&szLibero(x,z)?[x,z,p[2]]:null}
 const geTipo=z=>{const a=[1,2,3,5].includes(z),r=Math.random();return pick(r<(a?.25:.8)?GEN.slice(0,3):GEN.slice(3))};
