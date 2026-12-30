@@ -2,7 +2,7 @@
    Archivio: tre funzioni su Supabase, protette da una parola d'ordine.
    Giocatori: i telefoni si parlano direttamente (WebRTC). Supabase serve a farli incontrare e, se due non si raggiungono,
    passa un collega collegato a entrambi; come ultima strada si usa il canale di Supabase, a ritmo ridotto per restare nei limiti gratuiti. */
-(()=>{const C=window.PIAZZALE||{},U=String(C.url||'').trim().replace(/^.*\/project\/([a-z0-9]{15,30}).*$/,'https://$1.supabase.co').replace(/\/+(rest\/v1\/?)?$/,''),K=String(C.chiave||'').trim();window.PONTE=1;if(!/^https?:\/\//.test(U)||!K){window.PONTE_KO=1;return}
+(()=>{const C=window.PIAZZALE||{},U=String(C.url||'').trim().replace(/^.*\/project\/([a-z0-9]{15,30}).*$/,'https://$1.supabase.co').replace(/\/+(rest\/v1\/?)?$/,''),K=String(C.chiave||'').trim();window.PONTE=1;/* modalità prova: niente rete */if(window.COLLAUDO){window.PONTE_KO=1;return}if(!/^https?:\/\//.test(U)||!K){window.PONTE_KO=1;return}
 const LS={g:k=>{try{return localStorage.getItem(k)}catch(e){return null}},s:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}},att=ms=>new Promise(r=>setTimeout(r,ms));
 let parola=LS.g('piazzale-parola')||'',stanza='';
 async function rpc(f,o,keep){const s=JSON.stringify({p:parola,...o}),c=new AbortController(),x=setTimeout(()=>c.abort(),12e3);try{const r=await fetch(U+'/rest/v1/rpc/'+f,{method:'POST',headers:{apikey:K,'Content-Type':'application/json',...(K.startsWith('eyJ')?{Authorization:'Bearer '+K}:{})},body:s,keepalive:!!keep&&s.length<5e4,signal:c.signal});if(!r.ok)throw{code:'http '+r.status};return await r.json()}finally{clearTimeout(x)}}
