@@ -8725,9 +8725,9 @@ function venSuono(d){if(!venG){if(!venK||!suOn()||miV('vn')<=0)return;const n=ac
 </script>
 <script>
 /* ===== MIXER AUDIO (28/12, chiesto dal proprietario) =====
-   Un cursore per ogni tipo di suono, in pausa → «Mixer audio». `sv.mix` tiene solo quelli cambiati, da 0 a 1; 0 = spento (voci sintetiche e musica del gioco lo sono di base, deciso dal proprietario), .7 = volume di progetto.
+   Un cursore per ogni tipo di suono, in pausa → «Mixer audio». `sv.mix` tiene solo quelli cambiati, da 0 a 1; 0 = spento (la musica del gioco lo è di base; le voci dei personaggi sono accese di base dal 30/12, chiesto dal proprietario), .7 = volume di progetto.
    La radio resta in `sv.vol` (`volMus`), così è lo stesso cursore dell'app Radio. */
-const MIX=[['ra','Radio','',.7],['vo','Voci dei personaggi','se accese, niente fumetti',0],['cv','Colleghi al microfono','',.7],['mo','Motore del mio mezzo','',.7],['ef','Effetti','clacson, urti, soldi',.7],['ga','Gabbiani','',.7],['ve','Mezzi in lontananza','e sirene delle navi',.7],['ma','Mare','',.2],['vn','Vento','segue le folate',.35],['mu','Musica del gioco','',0]];
+const MIX=[['ra','Radio','',.7],['vo','Voci dei personaggi','se accese, niente fumetti',.7],['cv','Colleghi al microfono','',.7],['mo','Motore del mio mezzo','',.7],['ef','Effetti','clacson, urti, soldi',.7],['ga','Gabbiani','',.7],['ve','Mezzi in lontananza','e sirene delle navi',.7],['ma','Mare','',.2],['vn','Vento','segue le folate',.35],['mu','Musica del gioco','',0]];
 /* scelte fatte con i vecchi pulsanti acceso/spento */
 {const m=sv.mix||(sv.mix={});if(sv.nvo)m.vo=0;if(sv.nsp)m.ma=m.ga=m.ve=0;if(sv.mug)m.mu=.7;for(const k of['nvo','nsp','mug'])delete sv[k]}
 function miV(k){return k=='ra'?volMus():(sv.mix||{})[k]??MIX.find(a=>a[0]==k)[3]}
