@@ -6990,11 +6990,12 @@ if(rqSi())setInterval(async()=>{if(document.hidden||!sv.nome||!sv.cod||!codDb||a
 /* entrando in gioco Tobolo legge chi è uscito per ultimo (29/12): la persona, non il personaggio. Vale l'ultimo salvataggio di ognuno, nel piazzale o nel porto */
 /* nickname e ora vera (30/12, chiesto dal proprietario); se Tobolo ha segnato chi è la persona, la si legge tra parentesi */
 const rqOra=t=>{const a=new Date(t),o=new Date(),g=Math.round((new Date(o.getFullYear(),o.getMonth(),o.getDate())-new Date(a.getFullYear(),a.getMonth(),a.getDate()))/864e5);return`${g<=0?'oggi':g==1?'ieri':`il ${a.getDate()}/${a.getMonth()+1}`} alle ${a.getHours()}:${String(a.getMinutes()).padStart(2,'0')}`},rqNick=q=>nomeOk(q.n)+(rqChv(q)?` (${rqChv(q)})`:'');
-const rqUltimo=()=>{const G=rqGe.filter(q=>nomeN(q.n)!='tobolo'),D=G.filter(rqVivo),u=G.filter(q=>!rqVivo(q)).sort((a,b)=>a.s-b.s)[0];
+/* l'ultimo lo vedono tutti (30/12): ai colleghi arriva solo il nome utente, a Tobolo anche chi c'è dietro perché lo ha scritto lui */
+let rqUl=[];const rqUltimo=()=>{const G=rqUl.filter(q=>nomeN(q.n)!=nomeN(sv.nome)),D=G.filter(rqVivo),u=G.filter(q=>!rqVivo(q)).sort((a,b)=>a.s-b.s)[0];
   return[D.length?`In gioco adesso: ${D.map(rqNick).join(', ')}`:'',u?`${D.length?'l’ultimo':'L’ultimo'} a giocare è stato ${rqNick(u)}, ${rqOra(Date.now()-u.s*1000)}`:''].filter(Boolean).join('; ')};
 /* anche fisso nel menu iniziale, riletto ogni minuto */
-if(rqSi())setInterval(async()=>{if(!$('rqul')||document.hidden||!codDb||!rqIo()||performance.now()-(window.rqUlQ||-1e9)<6e4)return;window.rqUlQ=performance.now();try{const r=await rqChi('gente',sv.nome,sv.cod);if(r&&Array.isArray(r.g)){rqGe=r.g;const t=rqUltimo();window.rqUlT=t?t+'<br>':'';if($('rqul'))$('rqul').innerHTML=window.rqUlT}}catch(e){}},1000);
-if(rqSi())setInterval(async()=>{const d=inTurno||gpz?1:0;if(!d){rqDen=0;return}if(rqDen||!codDb||!rqIo()||!(run||gpz))return;rqDen=1;try{const r=await rqChi('gente',sv.nome,sv.cod);if(r&&Array.isArray(r.g)){rqGe=r.g;const t=rqUltimo();if(t&&(inTurno||gpz))(gpz?pzDi:say)(t,8)}}catch(e){}},1000);
+if(rqSi())setInterval(async()=>{if(!$('rqul')||document.hidden||!codDb||!sv.nome||performance.now()-(window.rqUlQ||-1e9)<6e4)return;window.rqUlQ=performance.now();try{const r=await rqChi(rqIo()?'gente':'ultimo',sv.nome,sv.cod);if(r&&Array.isArray(r.g)){rqUl=r.g;const t=rqUltimo();window.rqUlT=t?t+'<br>':'';if($('rqul'))$('rqul').innerHTML=window.rqUlT}}catch(e){}},1000);
+if(rqSi())setInterval(async()=>{const d=inTurno||gpz?1:0;if(!d){rqDen=0;return}if(rqDen||!codDb||!sv.nome||!(run||gpz))return;rqDen=1;try{const r=await rqChi(rqIo()?'gente':'ultimo',sv.nome,sv.cod);if(r&&Array.isArray(r.g)){rqUl=r.g;const t=rqUltimo();if(t&&(inTurno||gpz))(gpz?pzDi:say)(t,8)}}catch(e){}},1000);
 </script>
 <script>
 /* ===== CREA IL TUO PERSONAGGIO (29/12, chiesto dal proprietario) =====
