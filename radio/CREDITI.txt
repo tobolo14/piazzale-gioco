@@ -70,3 +70,4 @@ Modifiche: file ricompressi e portati allo stesso volume.
 "Suave Standpipe" Kevin MacLeod (incompetech.com)
 
 File n-*.mp3: testi originali, voci e musica create con ElevenLabs (elevenlabs.io). Nelle trasmissioni n-banchina-* e n-caliente-* il sottofondo sono brani di Kevin MacLeod (incompetech.com), CC BY 4.0, accorciati e abbassati di volume.
+File n-caliente-carretera.mp3 e altre canzoni n-* aggiunte dal 31/12/2026 sera: testi originali, musica e voce create con ACE-Step 1.5 (github.com/ace-step).
