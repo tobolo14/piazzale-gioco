@@ -32,3 +32,5 @@ Modifiche: file ricompressi e portati allo stesso volume.
 "Boogie Party" Kevin MacLeod (incompetech.com)
 "Funin and Sunin" Kevin MacLeod (incompetech.com)
 "Happy Bee - Surf" Kevin MacLeod (incompetech.com)
+
+File n-*.mp3: testi originali, voci e musica create con ElevenLabs (elevenlabs.io). Nelle trasmissioni n-banchina-* il sottofondo sono brani di Kevin MacLeod (incompetech.com), CC BY 4.0, accorciati e abbassati di volume.
