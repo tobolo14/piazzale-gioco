@@ -13827,7 +13827,7 @@ const FOLK=[
  {n:'La notte dei sassi',bu:.62,al:'piovono sassi dal cielo addosso a',d:'Piovono sassi dal cielo. L’ultimo è d’oro.',pz:1},
  {n:'Quello sotto la banchina',bu:.72,al:'qualcosa è uscito dal mare vicino a',d:'Vive sotto la banchina. Allontanati dall’acqua.'},
  {n:'La gravità in sciopero',bu:.3,al:'la gravità non funziona più attorno a',d:'Le auto volano, tu salti. Prendi le monete in aria.'}];
-const FOLT=[[50,95],[210,330]],FOLP=[300,480];/* secondi di guida libera prima della prima e tra una e l'altra; secondi a zonzo nel piazzale */
+const FOLT=[[240,480],[900,1500]],FOLP=[900,1500],FOLD=15*60e3;/* devono restare rare: ogni 4-5 minuti era «troppo spesso» (proprietario, 31/12). FOLD = minuti veri minimi dall'ultima, anche ricaricando o passando dal porto al piazzale *//* secondi di guida libera prima della prima e tra una e l'altra; secondi a zonzo nel piazzale */
 const folS=()=>{let s=sv.fol;if(!s||typeof s!='object'||Array.isArray(s))s=sv.fol={};for(const k of['v','w','u'])if(!Array.isArray(s[k]))s[k]=[];return s};
 const folTutte=()=>FOLK.every((_,i)=>folS().v[i]>0);
 let fol=null,folV=null,folT=FOLT[0][0]+Math.random()*(FOLT[0][1]-FOLT[0][0]),folTp=FOLP[0]+Math.random()*(FOLP[1]-FOLP[0]),folBu=0,folSc=0,folPe=0,folInv=0,folBr=[],folCu=0,folBt=0,folK=0,folTp_=0;
@@ -13847,7 +13847,7 @@ function folTit(t,s,c=''){const b=$('folb');b.children[0].textContent=t;b.childr
 function folScegli(){const S=folS(),L=FOLK.map((_,i)=>i).filter(i=>(gpz||FOLK[i].pz)&&(i!=4||folAcqua(gpz.x,gpz.z,3).length>1)&&(i!=1||folBr.length>18)&&!(S.u[0]===i)),n=L.filter(i=>!S.v[i]),q=n.length?n:L.filter(i=>!S.u.slice(0,3).includes(i));return pick(q.length?q:L)}
 function folVia(k){const g=folG();folModelli();fol={k,f:0,t:0,tt:0,x:g.x,z:g.z,y:0,h:0,q:0,M:[],col:0,po:gpz?1:0,L:[]};folPe=0;const S=folS();S.u.unshift(k);S.u.length=Math.min(4,S.u.length);folDi(gpz?'La radio gracchia. Le luci del porto tremano…':'Le luci del piazzale tremano. Che succede?',3.4);vibra([60,90,60,90,160]);if(!rumore(1.6,.10,2600))for(let i=0;i<5;i++)nota(90+i*7,i*.32,.5,.05,'sawtooth',50);if(gpz)gpz.dest&&0}
 /* si chiude senza premio: è cambiato qualcosa (missione presa, uscita dal porto) */
-function folNo(){fol=null;folV=null;folQ.y=folQ.rx=folQ.rz=0;folPe=0;folT=folR(...FOLT[1]);folTp=folR(...FOLP)}
+function folNo(){if(fol)folS().t=Date.now();fol=null;folV=null;folQ.y=folQ.rx=folQ.rz=0;folPe=0;folT=folR(...FOLT[1]);folTp=folR(...FOLP)}
 function folFine(si,tit,t){const k=fol.k,S=folS(),pr=!S.v[k];S.v[k]=(S.v[k]|0)+1;if(si)S.w[k]=(S.w[k]|0)+1;let e=(si?15:5)+(pr?20:0)+(fol.pi|0);paga(e);daiAura(si?4:1);if(si)seE('fol');folTit(tit,`+${e} €${pr?' · nuova leggenda':''}`,si?'si':'no');let x='';if(pr&&folTutte()){paga(150);x=' Le hai viste tutte: +150 € e un soprannome nuovo, «La Leggenda».'}folDi(t+x,6);suono(si?'fine':'giu');folNo();salva()}
 
 /* --- volare: da a a b in T secondi, alto H, girando su se stessi --- */
@@ -13871,7 +13871,7 @@ function folPasso(d){if(folInv>0)folInv-=d;folSc*=Math.exp(-d*4.5);if(folTp_>0&&
   {const m=fol?fol.f?FOLK[fol.k].bu:Math.sin(fol.t*23)>.1?.75:.12:0;folBu+=(m-folBu)*Math.min(1,d*(fol&&!fol.f?16:1.8));if(!fol&&folBu<.01)folBu=0;const v=$('folv'),o=fol&&folPe>.05?(folPe*.5*(.55+.45*Math.sin(performance.now()/(260-150*folPe)))).toFixed(2):'0';if(v.style.opacity!==o)v.style.opacity=o}
   /* scia di dove sono passato: il camion nero arriva da lì */if(gpz&&!gpz.den&&!folV&&!(fol&&fol.pr)){const l=folBr.at(-1);if(!l||D(l[0],l[1],gpz.x,gpz.z)>2){if(l&&D(l[0],l[1],gpz.x,gpz.z)>30)folBr.length=0;folBr.push([gpz.x,gpz.z,gpz.h]);if(folBr.length>70){folBr.shift();if(fol&&fol.k==1)fol.i--}}}else if(!gpz)folBr.length=0;
   if(fermo)return;if(folV){if(!!gpz!=!!(fol?fol.po:gpz))return folNo();folVola(d)}
-  if(!fol){if(!folAcc()||!folPuo())return;if(gpz){if(Math.abs(gpz.v)>1)folT-=d;if(folT<=0){const k=folScegli();if(k==null)folT=20;else folVia(k)}}else if((folTp-=d)<=0)folVia(folScegli());return}
+  if(!fol){if(!folAcc()||!folPuo())return;{const p=Date.now()-(folS().t||0);if(p>=0&&p<FOLD)return;}if(gpz){if(Math.abs(gpz.v)>1)folT-=d;if(folT<=0){const k=folScegli();if(k==null)folT=20;else folVia(k)}}else if((folTp-=d)<=0)folVia(folScegli());return}
   /* cambiato gioco sotto i piedi: si smette e basta */if(!!gpz!=!!fol.po||gpz&&(gpz.den||mia||au||caOc||vg||pt&&pt.pi)||!gpz&&(!run||!inTurno||folBloc()||cur!=3)){folNo();if(!gpz)pe.y=0;return}
   const F=fol;F.t+=d;F.tt+=d;if(!F.f){if(F.t>3.2){F.f=1;F.t=0;FOLI[F.k]();if(fol)folTit(FOLK[F.k].n.toUpperCase(),'')}return}
   /* cuore che batte */if(folPe>.15&&(folCu-=d)<0){folCu=1.05-.62*folPe;nota(58,0,.13,.20*folPe+.05,'sine',40);nota(52,.17,.13,.14*folPe+.03,'sine',36);if(folPe>.6)vibra(18)}
