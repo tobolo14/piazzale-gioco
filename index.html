@@ -482,7 +482,7 @@ const FX_METALLI=`
 #if defined(FX_NOR)||defined(FX_ROU)||defined(FX_NOI)
  if(k==0||k==18||k==21||k==23||k==5){vec2 g=q+vL.zx*.17;float fn=exp(-di*.035),ru=0.;
 #ifdef FX_NOI
-  float f1=fbm(g*2.3+vL.x),f2=texture(uN,g*3.1).a;ru=smoothstep(.63,.76,f1*.74+f2*.26+(k==5?.2:0.)+.06*smoothstep(1.2,0.,vW.y))*.85;if(k==21||tin)ru*=.12;else if(k==0&&vW.y<3.)ru*=.45;
+  float f1=fbm(g*2.3+vL.x),f2=texture(uN,g*3.1).a;ru=smoothstep(.63,.76,f1*.74+f2*.26+(k==5?.2:0.)+.06*smoothstep(1.2,0.,vW.y))*.85;if(k==21||tin||au)ru*=.05;else if(k==0&&vW.y<3.)ru*=.45;
   c*=.84+.32*f1;c=mix(c,c*1.45+.035,smoothstep(.62,.8,texture(uN,vec2(g.x*.22,g.y*4.4)).r)*.25*fn);c=mix(c,vec3(.17,.062,.022)*(.6+.8*f2),ru);me*=1.-ru*.9;ro=mix(ro,.78,ru);
 #endif
 #if defined(FX_NOR)||defined(FX_ROU)
@@ -524,8 +524,8 @@ const FX_FOTO=`
 /* trasparente sopra la vernice: uno strato liscio che riflette per conto suo, sotto restano colore, sporco e rilievo */
 const FX_VERNICE=`
 #ifdef FX_CLA
- if(k==0||k==21){float ct=(tin?1.:step(vM.y,.3)*smoothstep(.72,.36,vM.x))*(k==21?.30:1.)*smoothstep(.80,.50,ro);if(ct>.01){vec3 nc=normalize(vN);if(dot(nc,V)<0.)nc=-nc;float vi=exp(-di*.12);nc=normalize(nc+(vec3(texture(uN,q*3.3).rga)-.5)*.022*vi);
-  float ncv=max(dot(nc,V),.02),F=.04+.96*pow(1.-ncv,5.),nh2=max(dot(nc,HH),0.),nl2=max(dot(nc,SUN),0.);vec3 Rc=reflect(-V,nc),rs=sky(vec3(Rc.x,abs(Rc.y),Rc.z));
+ if(k==0||k==21){float ct=au?1.:(tin?1.:step(vM.y,.3)*smoothstep(.72,.36,vM.x))*(k==21?.30:1.)*smoothstep(.80,.50,ro);if(ct>.01){vec3 nc=normalize(vN);if(dot(nc,V)<0.)nc=-nc;float vi=exp(-di*.12);nc=normalize(nc+(vec3(texture(uN,q*3.3).rga)-.5)*.022*vi);
+  float ncv=max(dot(nc,V),.02),F=au?(ro<.13?.24:.13)+.76*pow(1.-ncv,4.):.04+.96*pow(1.-ncv,5.),nh2=max(dot(nc,HH),0.),nl2=max(dot(nc,SUN),0.);vec3 Rc=reflect(-V,nc),rs=sky(vec3(Rc.x,abs(Rc.y),Rc.z));
 #ifdef FX_SKY
   rs=mix(sky0(vec3(Rc.x,abs(Rc.y),Rc.z)),envR(vec3(Rc.x,abs(Rc.y),Rc.z),.05),uFq);
 #endif
@@ -533,7 +533,7 @@ const FX_VERNICE=`
   float b2=.0081,qd=nh2*nh2*(b2*b2-1.)+1.;L*=1.-F*ct*.85;L+=ct*(rs*F*1.25*ao+uSc*vec3(4.1,3.6,2.95)*nl2*sh*min(b2*b2/(3.14*qd*qd),90.)*.013);
   /* scagliette nella vernice, solo da vicino */float fk=step(.80,texture(uN,q*31.).g)*vi*vi;L+=ct*fk*(c+.02)*(sunC*sh*pow(nh2,10.)*.55+amb*.25);}}
 #else
- if((k==0||k==21)&&me<.3){float ct=smoothstep(.62,.30,ro)*(k==21?.35:1.);if(ct>0.){float F=.04+.96*pow(1.-nv,5.);vec3 rs=R.y>0.?sky(R):vec3(.42,.38,.33)*gA;rs=mix(rs,amb*.7,ofi);float bh=.0144;float q2=nh*nh*(bh*bh-1.)+1.;L+=ct*(rs*F*.8*ao+uSc*vec3(4.1,3.6,2.95)*nl*sh*min(bh*bh/(3.14*q2*q2),60.)*.04*.25);}}
+ if((k==0||k==21)&&me<.3){float ct=smoothstep(.62,.30,ro)*(k==21?.35:1.);if(ct>0.){float F=au?(ro<.13?.24:.13)+.76*pow(1.-nv,4.):.04+.96*pow(1.-nv,5.);vec3 rs=R.y>0.?sky(R):vec3(.42,.38,.33)*gA;if(au){/* profilo di case e gru riflesso sulla fiancata */float hz=.05+.10*texture(uN,vec2(atan(R.x,R.z)*.7,.3)).r;rs=mix(vec3(.20,.24,.30)*gA*.8,sky(vec3(R.x,abs(R.y),R.z)),smoothstep(hz,hz+.03,R.y));rs=mix(vec3(.30,.28,.25)*gA,rs,smoothstep(-.10,.02,R.y));}rs=mix(rs,amb*.7,ofi);float bh=.0144;float q2=nh*nh*(bh*bh-1.)+1.;L+=ct*(rs*F*.8*ao+uSc*vec3(4.1,3.6,2.95)*nl*sh*min(bh*bh/(3.14*q2*q2),60.)*.04*.25);}}
 #endif
 `;
 const FX_SPECCHIO=`
@@ -689,7 +689,7 @@ uniform float uTo;uniform vec4 uCu;uniform float uCs;float cT=0.;
 #endif
 `,TON_PRIMA=`
 #ifdef TOON
- int k0=k;bool tf=k==1||k==2||k==3||k==5||k==9||k==12||k==13||k==18||k==20||k==21||k==0||k==36||k==37||k==38||k==41||k==42||k==43||k==44||k==47||k==4||k==53;
+ int k0=k;bool tf=k==1||k==2||k==3||k==5||k==9||k==12||k==13||k==18||k==20||k==21||k==0||k==36||k==37||k==38||k==41||k==42||k==43||k==44||k==47||k==4||k==53||k==54;
  if(tf){if(!(k==0&&tin))c=min(vC,vec3(.72));k=99;}
 #endif
 `,TON_NEVE=`/* neve a macchie dal bordo netto */
@@ -739,7 +739,7 @@ const norm=v=>{const l=Math.hypot(...v)||1;return[v[0]/l,v[1]/l,v[2]/l]},cross=(
 function look(e,t,up=[0,1,0]){const z=norm([e[0]-t[0],e[1]-t[1],e[2]-t[2]]),x=norm(cross(up,z)),y=cross(z,x);return new Float32Array([x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dot(x,e),-dot(y,e),-dot(z,e),1])}
 
 /* --- materiali --- */
-const K={METAL:0,GROUND:1,WOOD:2,MATTE:3,FABRIC:4,RUST:5,WINDOWS:6,WATER:7,LABEL:8,LINE:9,DIRT:10,GLOW:11,HILL:12,MUD:13,BLOB:16,GLASS:17,CORR:18,RING:19,MURO:20,VERN:21,PELLE:22,TINTA:23,NEON:24,FOTO:35,ASFALTO:36,PRATO:37,FOGLIE:38,VETRATA:39,RETE:40,PIETRA:41,TEGOLE:42,MATTONE:43,SAMPIETRI:44,BAGNATO:45,POLVERE:46,TERRA:47,LUCI:48,NEVE:49,SCAN:50,FRONDA:51,BAND:52,FILO:53};
+const K={METAL:0,GROUND:1,WOOD:2,MATTE:3,FABRIC:4,RUST:5,WINDOWS:6,WATER:7,LABEL:8,LINE:9,DIRT:10,GLOW:11,HILL:12,MUD:13,BLOB:16,GLASS:17,CORR:18,RING:19,MURO:20,VERN:21,PELLE:22,TINTA:23,NEON:24,FOTO:35,ASFALTO:36,PRATO:37,FOGLIE:38,VETRATA:39,RETE:40,PIETRA:41,TEGOLE:42,MATTONE:43,SAMPIETRI:44,BAGNATO:45,POLVERE:46,TERRA:47,LUCI:48,NEVE:49,SCAN:50,FRONDA:51,BAND:52,FILO:53,AUTO:54};
 const lin=h=>[h>>16&255,h>>8&255,h&255].map(v=>Math.pow(v/255,2.2));
 
 /* --- costruttore di modelli: tutto in un'unica mesh con colore e materiale per vertice --- */
@@ -907,7 +907,7 @@ ${TON_TAGLIO} if(dot(n,V)<0.&&k!=7&&k!=1&&k!=51)n=-n;
  vec3 an=abs(vNL);vec2 q=an.y>.6?vL.xz:(an.x>an.z?vL.zy:vL.xy);
  qX=dFdx(q);qY=dFdy(q);float ao=1.;c=min(c,vec3(.56));
  if(k==24){float r=length(vU.xy-.5)*2.;al=1.-smoothstep(.1,1.,r);al*=al;o=vec4(aces(c*3.2),al*.85);if(al<.01)discard;return;}
- bool tin=false;if(k==23){k=0;if(vT.y>.5){tin=true; // officina: vernice, finitura e grafica scelte dal giocatore
+ bool au=false;if(k==54){k=0;au=true;}/* carrozzeria e vetri delle auto: lucidi, senza macchie */bool tin=false;if(k==23){k=0;if(vT.y>.5){tin=true; // officina: vernice, finitura e grafica scelte dal giocatore
   int q1=int(vT.x+.5),cc=int(vT.y+.5)-1,fi=q1&7,pa=(q1>>3)&15,d2=q1>>7;vec3 A=vec3(float((cc>>16)&255),float((cc>>8)&255),float(cc&255))/255.,B=vec3(float((d2>>8)&15),float((d2>>4)&15),float(d2&15))/15.;A=min(pow(A,vec3(2.2)),vec3(.62));B=min(pow(B,vec3(2.2)),vec3(.62));
   float m=0.;vec3 C=B;vec2 h=an.x>.6?vL.zy:vL.zx;float g0=texture(uN,q*.45).r,g1=texture(uN,q*.9+.3).a;
   if(pa==1){m=an.x>.6?step(abs(vL.y-.98),.035)+step(abs(vL.y-.88),.02):step(abs(abs(vL.x)-.17),.085);}
@@ -1047,6 +1047,7 @@ float f=exp(-di*.012),m=texture(uN,p*.045).r,m2=texture(uN,p*.23+.4).a;c*=(.70+.
  }else if(k==28){vec3 t=texture(uQ,vU.xy).rgb;c=min(t*t,vec3(.7));
  }else if(k==29){vec2 t=vW.xz/.33,f=abs(fract(t)-.5);float w=max(fwidth(t.x)+fwidth(t.y),.012),g=smoothstep(.49-w,.5,max(f.x,f.y));vec2 id=floor(t);float r=fract(sin(dot(id,vec2(12.9,78.2)))*43758.5);c*=(.90+.14*r+.10*(texture(uN,q*1.7).r-.5));if(an.y>.6){c=mix(c,vec3(.17,.15,.13),g*exp(-di*.05));ro=mix(ro,.9,g);}
  }else if(k==27){float r=length(vU.xy),t=atan(vU.y,vU.x);vec3 ic=c;c=mix(vec3(.47,.43,.40),vec3(.40,.19,.15),smoothstep(.5,1.,abs(vU.x))*.55);float fi=texture(uN,vec2(t*.5,r*.10)).r;c=mix(ic*(1.5+2.4*fi)*(.75+.9*smoothstep(.2,.42,r)),c,smoothstep(.45,.50,r));c*=1.-.65*exp(-pow((r-.475)/.045,2.));c=mix(vec3(.004),c,smoothstep(.17,.205,r));c*=mix(.42,1.,smoothstep(.50,-.05,vU.y));ro=mix(.42,.10,smoothstep(.44,.52,r));
+ }else if(k==0&&au){float dl=smoothstep(.45,.05,vW.y)*smoothstep(.4,.7,texture(uN,q*.6+.1).r);c=mix(c,vec3(.12,.095,.07),dl*.16);
  }else if(k==0&&tin){float dl=smoothstep(.55,.05,vW.y)*smoothstep(.4,.7,texture(uN,q*.6+.1).r);c=mix(c,vec3(.12,.095,.07),dl*.25);
  }else if(k==0){float g=texture(uN,q*.35).r,h=texture(uN,q*.9+.3).b;c*=.86+.26*g;c=mix(c,c*.35,smoothstep(.84,.97,h)*.22);ro=clamp(ro+(g-.5)*.35,.06,1.);float dl=smoothstep(.9,.1,vW.y)*smoothstep(.35,.65,texture(uN,q*.6+.1).r);c=mix(c,vec3(.12,.095,.07),dl*.3);vec4 s=sup(2.,q/1.9+vL.zx*.13);c*=.86+.28*s.r;c=mix(c,c*.45,s.a*.35);ro=clamp(ro+s.a*.3,.06,1.);
  }
@@ -1238,11 +1239,12 @@ const MZD={"motrice":["7RkAAI0zAAAdEyEC9CBMEwACDyFRE8sA9SBPEgoOhCJPEk4HhSKIEnUMO
    Dati in mezzi_dati.js, generati da test/mezzi/conv.mjs. Modelli CC BY: gli autori in MZA devono restare scritti nel gioco (pausa, Crediti dei modelli).
    Senza marchi né scritte. Unità metri, ruote a terra, fronte verso +z. */
 const MZA=[['Motrice','KR Scania R','radzig541'],['Furgone','2014 Fiat Ducato','razor24'],['Utilitaria','Fiat Punto mk2','Daniel Zhabotinsky'],['Compatta','City Compact ’95','Daniel Zhabotinsky'],['Cinque porte','Modern Hatchback','Daniel Zhabotinsky'],['Cabina del Daily','Low Poly Iveco Daily 50C Van','VernonSFerguson']];
+/* vetri, fari e fanali lucidi come la vernice */const MZL=[1,4,5,6,7,8,9,12,13];
 const mzD={};function mzDati(n,l){const k=n+l;if(mzD[k])return mzD[k];const s=atob(MZD[n][l]),B=new Uint8Array(s.length);for(let i=0;i<s.length;i++)B[i]=s.charCodeAt(i);const D_=new DataView(B.buffer),n_=D_.getUint32(0,true),m=D_.getUint32(4,true),G=MZT.map(()=>({P:[],N:[],I:[]})),id=new Int32Array(n_),C=i=>B[8+n_*9+i];
   for(let i=0;i<n_;i++){const g=G[C(i)],a=[0,1,2].map(j=>D_.getInt8(8+n_*6+i*3+j)/127),q=Math.hypot(...a)||1;id[i]=g.P.length/3;for(let j=0;j<3;j++){g.P.push(D_.getInt16(8+i*6+j*2,true)/4000);g.N.push(a[j]/q)}}
   for(let i=0;i<m;i++){const v=D_.getUint16(8+n_*10+i*2,true);G[C(v)].I.push(id[v])}return mzD[k]=G}
 /* mette un mezzo in costruzione dentro b: c = colore della vernice, o.k = materiale della vernice, o.via = voci da saltare */
-function mzIn(b,n,l,c,o={}){mzDati(n,l).forEach((g,i)=>{if(!g.I.length||o.via&&o.via.includes(i))return;const t=MZT[i];b.raw(g.P,g.N,g.I,i?{c:t[0],ro:t[1],me:t[2],k:t[3],em:t[4]}:{c,ro:o.ro||.24,...(o.k!=null?{k:o.k}:{})})});return b}
+function mzIn(b,n,l,c,o={}){mzDati(n,l).forEach((g,i)=>{if(!g.I.length||o.via&&o.via.includes(i))return;const t=MZT[i];b.raw(g.P,g.N,g.I,i?{c:t[0],ro:t[1],me:t[2],k:MZL.includes(i)?K.AUTO:t[3],em:t[4]}:{c,ro:o.ro||.24,k:o.k??K.AUTO})});return b}
 /* --- la Panda bianca del piazzale: rifatta da noi (test/mezzi/panda.mjs) sulle misure di foto, senza scritte. Ruote a parte (MOD.paR) --- */
 const PAR=[1.15,.692,.283];
 function paRuota(b,li){const N={c:0x17181a,k:K.MATTE,ro:.9},C={c:0xc9cbc9,ro:.38,me:.15},n=li?14:28;b.cyl(.283,.165,{ax:'x',...N,n});b.cyl(.262,.172,{ax:'x',c:0x1e2022,k:K.MATTE,ro:.95,n});b.cyl(.198,.178,{ax:'x',...C,n});if(li)return b;b.cyl(.150,.184,{ax:'x',c:0xd4d6d4,ro:.35,me:.15,n});b.cyl(.052,.192,{ax:'x',c:0xbfc1bf,ro:.4,n:14});
@@ -1256,7 +1258,7 @@ function panda(b,c=0xf3f3ee,li=0,ru=1){mzIn(b,'panda',li?1:0,c,{ro:.24});paFuori
 /* motrice dei camion: dove = z del paraurti davanti, l = 0 rifinita, 1 leggera (quelle ferme). Dietro una lastra liscia */
 function mzMotrice(b,c,dove=4.62,l=0){b.in(trs(0,.20,dove-2.52,0,0,0,1,.94,1),b=>mzIn(b,'motrice',l,c));b.box(2.2,2.3,.05,{y:2.2,z:dove-2.70,c,ro:.35,r:.02});for(const s of[-1,1])b.box(.34,.13,.03,{x:s*.80,y:.76,z:dove-.09,c:0xfff3d0,k:K.GLOW,em:1.1,r:.02});return b}
 /* auto del porto: tipo per ogni colore di PZAU */
-const PZAT=['berlina','city','berlina','punto','city','furgone','panda','punto'];
+const PZAT=['berlina','city','berlina','punto','city','furgone','panda','punto','berlina','panda','punto','city','panda','berlina'];
 function mzAuto(b,t,c,l){if(t=='panda')return panda(b,c,l);mzIn(b,t,l,c);if(t=='berlina')for(const s of[-1,1])for(const z of[1.20,-1.34])b.in(trs(s*.725,.30,z,0,0,0,1,1.06,1.06),b=>paRuota(b,1));return b}
 </script>
 <script>
@@ -7942,7 +7944,7 @@ if(!window.PROVA){const via_=()=>requestAnimationFrame(giro);document.readyState
 /* ===== IL PORTO IN 3D: capannoni, banchine, container, gru, navi, auto in sosta, traffico =====
    Usato da strade.js. Dentro i varchi soltanto: fuori ci sono colline e alberi di sfondo. */
 const PZC={uff:[0xd9c9a4,0xcdb18a,0xe2dccb,0xc9a27c,0xbfc3c1],cap:[0xc2c7c8,0xa7b4ba,0xcfcabc,0x7f98a8,0xb5b0a4],por:[0x2f5f8a,0x8c9296,0xb5482e,0x3f6b52],tet:[0x9c5236,0x8a4a34,0xa86345],pia:[0x8f8a82,0xa39b8f,0x7f7c78]};
-const PZCT=[0x9c7430,0x986e28,0xa27c3b,0x946925,0x9c7430,0xa68240,0x97702f,0xa07933,0x996e2b,0x936724,0x843723,0x7c3020,0x8c3e26,0x863b29,0x782e21,0x8a4824,0x223f60,0x2f3438,0x9c7430,0x256148],PZCO=[0x1f4f86,0x8f2f22,0xc4641c,0x2f6b45,0x8d9296,0xd9d7cf,0x6b1f2a,0x1f7a80,0x34383d,0xb59a2c],PZAU=[0xe9eae8,0x15171a,0x8f959a,0x2b4a78,0xa3221c,0xeeeeec,0xc9b98a,0x33513f];
+const PZCT=[0x9c7430,0x986e28,0xa27c3b,0x946925,0x9c7430,0xa68240,0x97702f,0xa07933,0x996e2b,0x936724,0x843723,0x7c3020,0x8c3e26,0x863b29,0x782e21,0x8a4824,0x223f60,0x2f3438,0x9c7430,0x256148],PZCO=[0x1f4f86,0x8f2f22,0xc4641c,0x2f6b45,0x8d9296,0xd9d7cf,0x6b1f2a,0x1f7a80,0x34383d,0xb59a2c],PZAU=[0xe9eae8,0x15171a,0x8f959a,0x24406a,0xa3221c,0xeeeeec,0xc9b98a,0x33513f,0x555b60,0x5f8fb8,0x2c2f33,0x9aa0a4,0xb8651f,0x4a2c25],/* colori mescolati come in un piazzale vero: grigi, neri e blu più spesso, poche bianche e rosse (31/12, chiesto dal proprietario) */PZAP=[2,8,1,3,11,0,9,10,2,7,8,3,6,1,11,4,9,12,8,10,5,2,13,3,0,7],pzAuC=(x,z)=>{const h=Math.imul(Math.round(x*10)+7919,374761393)^Math.imul(Math.round(z*10)+104729,668265263);return PZAP[((h^h>>>13)>>>0)%PZAP.length]};
 const PZCA=['VARCO NORD','VARCO VESPUCCI','VARCO FORTEZZA','PORTO','STOP','30','P','TRAGHETTI','TERMINAL CROCIERE','TERMINAL BRAMANTE','AUTOSTRADE DEL MARE','INFOPOINT'],PZNB=['4','6','7','10','11','12','12 bis','13','13 bis','14','16','18','20','22','23','24','25','27','28','30','33'],pzCa={W:2064,H:3707,F:2555};
 /* foto dall'alto più una striscia di cartelli in fondo: una sola immagine per la scheda grafica */
 function pzTela(i){const c=document.createElement('canvas');pzCa.W=c.width=i.naturalWidth;pzCa.F=i.naturalHeight;pzCa.H=c.height=pzCa.F+1152;const g=c.getContext('2d');g.drawImage(i,0,0);PZCA.forEach((t,k)=>{const x=k%4*512,y=pzCa.F+(k>>2)*128,s=t=='STOP'||t=='30';g.fillStyle=s?(t=='30'?'#f4f4f0':'#b3140e'):t=='P'?'#1546a0':'#0f4c8a';g.fillRect(x,y,512,128);g.strokeStyle=t=='30'?'#c0160f':'#f2f2ee';g.lineWidth=t=='30'?18:6;g.strokeRect(x+9,y+9,494,110);g.fillStyle=t=='30'?'#111':'#f7f7f3';g.font='800 74px system-ui,Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(t,x+256,y+68,470)});PZNB.forEach((t,k)=>{const x=k*96,y=pzCa.F+384;g.fillStyle='#0f4c8a';g.fillRect(x,y,96,128);g.fillStyle='#f7f7f3';g.fillRect(x+4,y+4,88,28);g.fillStyle='#0f4c8a';g.font='800 17px system-ui,Arial,sans-serif';g.fillText('BANCHINA',x+48,y+19,82);g.fillStyle='#f7f7f3';g.font='800 62px system-ui,Arial,sans-serif';g.fillText(t,x+48,y+82,84)});sgTela(g,pzCa.F+512);return c}
@@ -7956,7 +7958,7 @@ function pzDettagli(Q,ris){const G=(k,n,f)=>{const a=pzNum(STD[k]);for(let i=0;i
   Q.q=pzNum(STD.q,Uint8Array);Q.cf=[];G('j',2,a=>Q.cf.push([a[0]/10,a[1]/10]));Q.li={};
   const li=(n,x,z,o)=>{const L=Q.li[n]||(Q.li[n]=new Map()),k=pzCas(x,z);let l=L.get(k);if(!l)L.set(k,l=[]);l.push({x,z,...o})};
   G('k',3,a=>ris(a[0]/10,a[1]/10).co.push({x:a[0]/10,z:a[1]/10,n:a[2]}));
-  G('c',4,a=>{const x=a[0]/10,z=a[1]/10;li('auto',x,z,{t:a[3]<6?(a[3]+(Math.abs(a[0])%5==0?6:0))%8:0,m:trs(x,.03,z,0,a[2]/1000)});Q.osta.push([x,z,a[2]/1000,4.4,1.9])});
+  G('c',4,a=>{const x=a[0]/10,z=a[1]/10;li('auto',x,z,{t:pzAuC(x,z),m:trs(x,.03,z,0,a[2]/1000)});Q.osta.push([x,z,a[2]/1000,4.4,1.9])});
   G('r',3,a=>{const x=a[0]/10,z=a[1]/10,h=a[2]/1000;li('rim',x,z,{t:Math.abs(a[0])%3,m:trs(x,.03,z,0,h)});Q.osta.push([x,z,h,13.4,2.5])});
   /* torri faro: quelle che cadono sulla carreggiata si spostano di lato */const lat=(x,z)=>{for(let r=0;r<12;r+=1)for(let i=0;i<(r?12:1);i++){const X=x+Math.sin(i*.5236)*r,Z=z+Math.cos(i*.5236)*r;if(!Q.tr.some(t=>t.p.some((B,j)=>{if(!j)return false;const A=t.p[j-1],l=(B[0]-A[0])**2+(B[1]-A[1])**2||1,u=clamp(((X-A[0])*(B[0]-A[0])+(Z-A[1])*(B[1]-A[1]))/l,0,1);return D(X,Z,A[0]+(B[0]-A[0])*u,A[1]+(B[1]-A[1])*u)<t.w/2+1.9})))return[X,Z]}return[x,z]};
   G('l',2,a=>{const[x,z]=lat(a[0]/10,a[1]/10);li('torri',x,z,{m:trs(x,0,z)});Q.osta.push([x,z,0,2,2]);Q.lu.push({x,z,lx:x,ly:27,lz:z,t:1})});
@@ -8083,7 +8085,7 @@ const PZVA=[[0,-479,-1059,2.143],[1,848,1043,-.3],[2,1322,1772,1.2]];
 const pzDir=(t,e,s)=>{let q=e?t.l-s:s;for(let k=1;k<t.p.length;k++){const[A,B]=[t.p[k-1],t.p[k]],l=D(...A,...B);if(q<=l||k==t.p.length-1){const u=clamp(q/(l||1),0,1),h=Math.atan2(B[0]-A[0],B[1]-A[1])+(e?Math.PI:0);return[A[0]+(B[0]-A[0])*u,A[1]+(B[1]-A[1])*u,h]}q-=l}return[t.p[0][0],t.p[0][1],0]};
 /* le auto sono solide (31/12, chiesto dal proprietario): né noi entriamo in loro né loro in noi. Vero se l'auto tocca il mezzo che guido */
 const trTocca=(a,m=0)=>{if(a.gh)return false;const g=gpz,V=PZV[g.k];if(D(a.x,a.z,g.x,g.z)>13)return false;const s=Math.sin(a.h),c=Math.cos(a.h),S=Math.sin(g.h),C=Math.cos(g.h),L=(a.k?4.6:2.3)-m,W=(a.k?1.4:1.05)-m;for(const l of[V.a,V.a*.4,-V.b*.4,-V.b])for(const w of[-V.w,V.w]){const x=g.x+S*l+C*w-a.x,z=g.z+C*l-S*w-a.z;if(Math.abs(x*s+z*c)<L&&Math.abs(x*c-z*s)<W)return true}for(const l of[-L,-L*.4,L*.4,L])for(const w of[-W,W]){const x=a.x+s*l+c*w-g.x,z=a.z+c*l-s*w-g.z,f=x*S+z*C;if(f<V.a&&f>-V.b&&Math.abs(x*C-z*S)<V.w)return true}return false};
-function pzTraffico(d){genPasso(d);esPasso(d);const g=gpz,Q=pzD,A=Q.tra||(Q.tra=Array.from({length:GL_>2?9:20},(_,i)=>({k:0,c:i%8,t:null}))),att=Math.max(7,Math.ceil(A.length*nvTraffico().q));nvNP--;nvFile(d);for(const[ia,a]of A.entries()){if(a.t&&ia>=att&&D(a.x,a.z,g.x,g.z)>150)a.t=null;if(!a.t||D(a.x,a.z,g.x,g.z)>330){a.t=null;if(ia>=att||(a.at=(a.at||0)-d)>0)continue;a.at=.25;a.k=nvTipo();const P=nvPercorso(a.k);if(!P)continue;/* si mette in un punto del suo percorso vicino a dove siamo noi, ma non in vista */const L=[];P.v.forEach(([t,e],i)=>{if(t.r||t.l<14)return;const p=pzDir(t,e,t.l/2),q=D(p[0],p[1],g.x,g.z);if(q>(g.t<2?35:130)&&q<300&&!A.some(o=>o.t&&D(o.x,o.z,p[0],p[1])<22))L.push(i)});if(!L.length)continue;a.i=L[Math.random()*L.length|0];a.via=P.v;a.q=P.q;[a.t,a.e]=a.via[a.i];a.s=a.t.l/2;a.v=6;a.sp=0;[a.x,a.z,a.h]=pzDir(a.t,a.e,a.s);a.fe=0;a.of=0;a.gh=0;a.bo=null;a.fs=0}
+function pzTraffico(d){genPasso(d);esPasso(d);const g=gpz,Q=pzD,A=Q.tra||(Q.tra=Array.from({length:GL_>2?9:20},(_,i)=>({k:0,c:i*5%14,t:null}))),att=Math.max(7,Math.ceil(A.length*nvTraffico().q));nvNP--;nvFile(d);for(const[ia,a]of A.entries()){if(a.t&&ia>=att&&D(a.x,a.z,g.x,g.z)>150)a.t=null;if(!a.t||D(a.x,a.z,g.x,g.z)>330){a.t=null;if(ia>=att||(a.at=(a.at||0)-d)>0)continue;a.at=.25;a.k=nvTipo();const P=nvPercorso(a.k);if(!P)continue;/* si mette in un punto del suo percorso vicino a dove siamo noi, ma non in vista */const L=[];P.v.forEach(([t,e],i)=>{if(t.r||t.l<14)return;const p=pzDir(t,e,t.l/2),q=D(p[0],p[1],g.x,g.z);if(q>(g.t<2?35:130)&&q<300&&!A.some(o=>o.t&&D(o.x,o.z,p[0],p[1])<22))L.push(i)});if(!L.length)continue;a.i=L[Math.random()*L.length|0];a.via=P.v;a.q=P.q;[a.t,a.e]=a.via[a.i];a.s=a.t.l/2;a.v=6;a.sp=0;[a.x,a.z,a.h]=pzDir(a.t,a.e,a.s);a.fe=0;a.of=0;a.gh=0;a.bo=null;a.fs=0}
     const s=Math.sin(a.h),c=Math.cos(a.h),lu=a.k?5.5:2.8,li=(x,z,R)=>{const f=(x-a.x)*s+(z-a.z)*c,w=(x-a.x)*c-(z-a.z)*s;return f>0&&f<R&&Math.abs(w)<2.1};let st=li(g.x,g.z,lu+7+a.v*.7);for(const o of A)if(o!=a&&o.t&&li(o.x,o.z,lu+5+a.v*.5)&&Math.cos(o.h-a.h)>.2)st=1;const sz=szDav(a);if(sz==1&&g.k==3)st=0;if(sz==2||a.gf>0||arFerma(a))st=1;/* urtata: si ferma e suona */if(a.bo!=null){a.bo=null;if(!((a.cl||0)>g.t)){a.v=0;a.fs=1.2;a.cl=g.t+7;suono(a.k?'camion':'clacson')}}if(a.fs>0){a.fs-=d;st=1}const pr={x:a.x,z:a.z,h:a.h,s:a.s,of:a.of,t:a.t,e:a.e,i:a.i,via:a.via,q:a.q,sp:a.sp},muso=li(g.x,g.z,lu+8);/* chi mi arriva dietro più veloce lo faccio passare: accosto e rallento finché non è davanti */const df=(g.x-a.x)*s+(g.z-a.z)*c,die=Math.cos(g.h-a.h)>.6&&df<lu+8&&df>-24&&Math.abs((g.x-a.x)*c-(g.z-a.z)*s)<6&&(a.su>0||Math.abs(g.v)>a.v+1)&&sz!=1;a.su=die?2.5:Math.max(0,(a.su||0)-d);const vm=st?0:a.su>0&&!a.t.r?5:a.k?9:12;a.v+=clamp(vm-a.v,-9*d,2.2*d);if(a.v<.3)a.fe+=a.gf>0?0:d;else a.fe=0;if(a.fe>5&&(a.fe>40||D(a.x,a.z,g.x,g.z)>60)){a.t=null;continue}
     a.s+=a.v*d;a.sp+=a.v*d;while(a.t&&a.s>a.t.l){a.s-=a.t.l;const S=a.via[++a.i];if(S){a.t=S[0];a.e=S[1]}else/* arrivato: lontano dagli occhi sparisce, altrimenti si ferma a caricare e poi riparte al contrario */{const v=nvPe.get(a.q.B[0]+'>'+a.q.A[0]+(a.q.c?'c':''))||nvNP<=0&&(nvNP=10,nvStrada(...a.q.B,...a.q.A,a.q.c));if(D(a.x,a.z,g.x,g.z)>90||!v){a.t=null;break}a.via=v;a.q={A:a.q.B,B:a.q.A,c:a.q.c};a.i=0;[a.t,a.e]=v[0];a.s=0;a.v=0}}if(!a.t)continue
     /* muso a muso: fa retromarcia piano e intanto si allarga, finché ci passa *//* se dopo otto secondi non si è sbrogliata la si lascia passare, altrimenti si resta incastrati */if(a.fe>8&&!arFerma(a)&&!(a.gf>0))a.gh=1;else if(a.gh&&D(a.x,a.z,g.x,g.z)>14)a.gh=0;const man=(muso||a.tc>g.t)&&a.fe>.9&&!(a.fs>0)&&!(a.gf>0);if(man&&a.s>1.5&&!A.some(o=>o!=a&&o.t&&D(o.x,o.z,a.x-s*(lu+3),a.z-c*(lu+3))<4))a.s-=1.1*d;const p=pzDir(a.t,a.e,a.s),vic=man||a.su>0||D(a.x,a.z,g.x,g.z)<58&&Math.cos(g.h-a.h)<-.2&&(g.x-a.x)*s+(g.z-a.z)*c>-2,r0=a.t.s&&a.t.w<7.4?0:Math.min(1.7,a.t.w*.24),libero=q=>{const b=pzB(p[0]-Math.cos(p[2])*q,p[1]+Math.sin(p[2])*q);return b&1&&!(b&4&&!(b&2))},r=vic&&!a.t.r&&libero(3.4)&&sz!=1?libero(4.6)?3.4:Math.max(r0,2.3):sz==1?-1:r0,/* accosta per far passare: sterza piano, mai di scatto; da ferma non si sposta */k=1-Math.exp(-d*5);if(a.of==null)a.of=r0;const li_=man?.8:Math.min(1.3,a.v*.26),sc=clamp((r-a.of)*1.4,-li_,li_);a.of+=sc*d;const X=p[0]-Math.cos(p[2])*a.of,Z=p[1]+Math.sin(p[2])*a.of,H_=p[2]-(man?-1:1)*clamp(sc/Math.max(a.v,2.5),-.3,.3);a.x+=(X-a.x)*k*1.6;a.z+=(Z-a.z)*k*1.6;a.h+=Math.atan2(Math.sin(H_-a.h),Math.cos(H_-a.h))*k*.8;/* non entra mai nel mezzo che guido */if(!(pt&&pt.pi)&&!g.den&&trTocca(a)){Object.assign(a,pr);a.v=0;a.tc=g.t+3}}}
