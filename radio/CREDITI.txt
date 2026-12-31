@@ -71,3 +71,5 @@ Modifiche: file ricompressi e portati allo stesso volume.
 
 File n-*.mp3: testi originali, voci e musica create con ElevenLabs (elevenlabs.io). Nelle trasmissioni n-banchina-* e n-caliente-* il sottofondo sono brani di Kevin MacLeod (incompetech.com), CC BY 4.0, accorciati e abbassati di volume.
 File n-caliente-carretera.mp3 e altre canzoni n-* aggiunte dal 31/12/2026 sera: testi originali, musica e voce create con ACE-Step 1.5 (github.com/ace-step).
+
+Musica di sottofondo del gioco, file s-*.mp3, di Kevin MacLeod (incompetech.com), licenza Creative Commons Attribuzione 4.0 (http://creativecommons.org/licenses/by/4.0/), adattati (volume, sfumature): "Starry", "White", "Two Together", "There is Romance", "Simple Duet", "Silent Night", "Jingle Bells", "It Came Upon a Midnight Clear", "We Wish you a Merry Christmas", "Deck the Halls A", "Oh, Christmas Tree", "Winter Chimes", "Adeste Fideles (Shorter)"
