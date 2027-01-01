@@ -112,6 +112,7 @@ svg{fill:currentColor}
 .crs{max-height:31vh;max-height:31dvh;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;margin-bottom:6px;padding-right:2px}#fin.cre .tre{grid-template-columns:1fr 1fr 1fr}#fin.cre .tre button{padding:0 4px}.crr{display:grid;grid-template-columns:56px 1fr 56px;align-items:center;text-align:center;margin-bottom:6px}#fin .crr button{height:46px;margin:0;padding:0;border-radius:12px;background:rgba(255,255,255,.18);font-size:24px;touch-action:manipulation}.crr small{display:block;font-size:12px;opacity:.75}.crr b{font-size:16px}.crr i{display:inline-block;width:14px;height:14px;border-radius:50%;border:1.5px solid #fff;margin-right:6px;vertical-align:-2px}
 #fin.cre{background:linear-gradient(transparent 45%,rgba(12,15,17,.88))}.cre .fo{background:rgba(12,15,17,.6);padding:12px;border-radius:20px}#fin.cre .due{margin-bottom:0}
 @media (orientation:landscape){#fin.cre{background:linear-gradient(90deg,transparent 35%,rgba(12,15,17,.8));justify-items:end}.cre .fo{max-width:400px;padding:8px}#fin .crt button{height:34px;min-height:34px}#fin .crr button{height:34px}#fin .crt{margin-bottom:5px}.crr{margin-bottom:4px}.crr b{font-size:14px}.crr small{font-size:11px;line-height:1.1}#fin.cre .due button{min-height:38px;margin-top:4px}#fin.cre .gr{height:40px;min-height:40px;margin-top:5px}}
+.crp{height:50px;margin:0 0 7px}.crp::placeholder{color:#ffffff99;font-weight:600}
 .pgs small{display:block;font-size:12px;font-weight:600;opacity:.75}.pgs [aria-pressed=true]{background:#fff;color:#14181b}
 h1{font-size:clamp(52px,17vw,84px);line-height:.95;letter-spacing:-.04em;margin:0 0 10px;font-weight:850}h2{font-size:26px;line-height:1.1;margin:0 0 10px;letter-spacing:-.02em}h3{font-size:15px;margin:16px 0 4px;color:#aeb8be}p{margin:0 0 12px}
 .fo>button,#trn button,.due button{display:block;width:100%;min-height:50px;border-radius:14px;background:#2b3237;margin-top:9px;font-size:16px;touch-action:manipulation}.fo .gr{background:var(--or);color:#1a0d02;font-size:18px;min-height:56px}.tit .fo>button:not(.gr){background:rgba(255,255,255,.18)}.pic{font-size:14px;margin:14px 0 0;text-align:center}
@@ -3255,11 +3256,11 @@ function bobcat(d,os){guida(bo,d,(6+sv.up.motB*.7)*perf(bo)*(bo.pa==2?.72:1),5,1
 const SCEGLI=[0,1,2,3,4,6,8,11,22,23,24,21,9]; // chi si può scegliere; chi resta fa il suo mestiere
 const COLLN=[0,1,2,3,4,8,11,22,23],ELIP=[[-23,1],[-17,-7],[-13,28]],PUFP=[[4,17],[-10,7],[9,-7],[-15,33],[8,41]];/* COLLN: chi lavora da solo; PUFP: il giro di Puffo */
 const op=[],POSTO={0:0,1:1,8:2,11:3};
-const nuovoOp=(pg,t)=>{const p=pg==2?[2,11.4]:pg==4?[12.9,37]:pg==22?PUFP[0]:pg==23?ELIP[0]:pg==3?along(CAS[0].g,CAS[0].h,4):[MISTI[0]+2,MISTI[1]+(POSTO[pg]||0)*2];return{pg,x:p[0],z:p[1],h:0,f:0,st:'va',c:null,t,safe:0,med:null}};
+const nuovoOp=(pg,t)=>{const p=pg>=30?CRGI[pg*5%CRGI.length]:pg==2?[2,11.4]:pg==4?[12.9,37]:pg==22?PUFP[0]:pg==23?ELIP[0]:pg==3?along(CAS[0].g,CAS[0].h,4):[MISTI[0]+2,MISTI[1]+(POSTO[pg]||0)*2];return{pg,x:p[0],z:p[1],h:0,f:0,st:'va',c:null,t,safe:0,med:null}};
 /* nel piazzale lavorano da soli solo i personaggi che nessuno sta usando */
 function aggiornaOp(){if(ospite)return;const via=typeof altri=='undefined'?new Set():inUso();via.add(Math.max(0,sv.pg));if(mulo.drv&&via.has(mulo.drv.pg)&&mulo.p)smettiMulo();if(verde.o&&via.has(verde.o.pg))smettiVerde();
-  for(let i=op.length;i--;)if(via.has(op[i].pg)){const o=op[i];if(o.pd&&o.pd.f==1)ped.push({x:o.x,z:o.z,h:0,p:0});op.splice(i,1)}
-  COLLN.forEach((pg,i)=>{if(!via.has(pg)&&!op.some(o=>o.pg==pg)&&!(mulo.p&&mulo.drv&&mulo.drv.pg==pg)&&!(verde.o&&verde.o.pg==pg))op.push(nuovoOp(pg,i))})}
+  const crG=crOp();for(let i=op.length;i--;)if(via.has(op[i].pg)||op[i].pg>=30&&!crG.includes(op[i].pg)){const o=op[i];if(o.pd&&o.pd.f==1)ped.push({x:o.x,z:o.z,h:0,p:0});op.splice(i,1)}
+  [...COLLN,...crOp()].forEach((pg,i)=>{if(!via.has(pg)&&!op.some(o=>o.pg==pg)&&!(mulo.p&&mulo.drv&&mulo.drv.pg==pg)&&!(verde.o&&verde.o.pg==pg))op.push(nuovoOp(pg,i))})}
 const squadra=()=>{op.length=0;mulo.p=null;verde.o=null;aggiornaOp()};
 /* vai() sta in passi.js */
 let OBSP=[];
@@ -3284,7 +3285,7 @@ function mestiere(o,d){if(o.va){const m=o.va;if(D(o.x,o.z,m.x,m.z)<(m.pr||2.9)||
   if(furbi(o,d))return;o.sco=0;
   /* Elia se ne sta per conto suo: angoli tranquilli, poche parole (30/12, passioni dette dal proprietario) */if(o.pg==23){const p=ELIP[o.r=(o.r||0)%ELIP.length];if((o.gi=(o.gi||0)+d)<60&&!vai(o,p[0],p[1],1.3,d))return;o.gi=0;if(o.so>0){o.so--;o.t=6+Math.random()*4;if(vicino&&Math.random()<.45)bolla(o,pick(['Io me ne sto qui, tranquillo','Con calma, che la fretta non serve','A quest’ora in Thailandia c’è il mare','Stasera un bicchiere di rosso e passa tutto','Senti che pace, da questa parte','Un giorno prendo l’aereo per Bangkok e vi saluto','Il vino buono va aspettato. Pure io']),'ciao',3,2.2)}else{o.so=4+(Math.random()*3|0);o.r++}return}
   /* Puffo gira il piazzale e controlla che sia tutto in ordine */if(o.pg==22){const p=PUFP[o.r=(o.r||0)%PUFP.length];if((o.gi=(o.gi||0)+d)<45&&!vai(o,p[0],p[1],1.6,d))return;o.gi=0;o.r++;o.t=4+Math.random()*5;if(vicino&&Math.random()<.6)bolla(o,Math.random()<.45?psDice(22):pick(['Qui è tutto a posto','Fa freddo oggi, eh?','Serve una mano?','Bel lavoro, bravi','Un caffè e si riparte']),'ciao',2.6,2.2);return}
-  const n=POSTO[o.pg],A=o.pg==8,ve=2*(ordini.misti>0?1.6:1);
+  if(o.pg>=30&&!o.pd&&crLavora(o,d,vicino))return;const n=POSTO[o.pg]??3,A=o.pg==8,ve=2*(ordini.misti>0?1.6:1);
   /* prima le pedane buone: le tira fuori dal mucchio e le ribalta sulla catasta */
   if(o.pd){const q=o.pd;if(q.f==0){if(!ped.includes(q.p)){o.pd=null;return}if(vai(o,q.p.x,q.p.z,ve,d)||D(o.x,o.z,q.p.x,q.p.z)<.7){ped.splice(ped.indexOf(q.p),1);q.f=1;o.t=.5}}
     else if(q.f==1){const s=[CATP[0]-1.35,CATP[1]-.2];if(vai(o,s[0],s[1],ve*.62,d)){o.h=Math.PI/2;if(stk+gir.length<PMAX_){q.f=2;q.t=1.5;impila(o.x,o.z)}}}
@@ -3295,7 +3296,7 @@ function mestiere(o,d){if(o.va){const m=o.va;if(D(o.x,o.z,m.x,m.z)<(m.pr||2.9)||
   /* il quarto posto (Gabriele) sta dall'altro lato del mucchio: in fila con gli altri cadeva dentro la catasta delle pedane */
   const mp=n>2?[MISTI[0]+.6,MISTI[1]+3.7]:[MISTI[0]+1.6+n*.9,MISTI[1]-1.6+n*2.6];
   if(!o.c){if(vai(o,mp[0],mp[1],ve,d)&&CAS[4].mucchio>=150){o.c=CAS[(Math.random()*3)|0];CAS[4].mucchio-=150;o.t=1.4}}
-  else{const p=along(o.c.g,o.c.h+(n-1)*.8,3.4);if(vai(o,p[0],p[1],ve+.1,d)){o.c.mucchio=Math.min(4200,o.c.mucchio+150);o.c=null;o.t=.8}}}
+  else{const p=along(o.c.g,o.c.h+(n-1)*.8,3.4);if(vai(o,p[0],p[1],ve+.1,d)){o.c.mucchio=Math.min(4200,o.c.mucchio+150);o.c=null;o.mis=0;o.t=.8}}}
 
 /* --- camion: seguono un percorso, si fermano se hai un mezzo davanti --- */
 const GIRO=[[-15,5],[-17.4,13],[-17.4,47],[-13.5,55.5],[-8,58.2],[4,58.2],...ESCI],PESA_=[...INGR,[15.5,58],[10.9,47.5],[10.9,34],[15.5,24]],ENTRA1=[...PESA_,[15.5,14]],ESCE1=[[10,1],[2,-2.5],[-8,0],...GIRO],ENTRA2=[...PESA_,[15.5,-3],[6,-9],[-8,-6]],ESCE2=[[-9,-2],...GIRO];
@@ -3572,7 +3573,7 @@ function azienda(d){if(!capofila){smettiMulo();smettiVerde();op.forEach(o=>o.va=
   let p=parco.find(p=>p.i==0&&p.nr==1);if(p&&(p.su||p.Q||p.fa||p.y>.05)&&mulo.p!==p)p=null;
   if(mulo.p&&mulo.p===p){const o=mulo.o;if(!mulo.job.length){mulo.o=null;const l=!capofila?null:caricoLavoro()||(ozio>8||ordini.mulo>0?nuovoLavoro():null);if(l){mulo.o=l.o;mulo.st=l.st;mulo.job=l.j}else if((mulo.pau=(mulo.pau||0)+d)>5){mulo.pau=0;const w=mulo.drv,q=fw(p,-.2,-1.6);delete p.pg;p.occ=0;p.v=0;w.x=q[0];w.z=q[1];w.c=null;op.push(w);mulo.p=null;mulo.cerca=6}}
     else{mulo.pau=0;if(o&&p.load!==o&&o.stat=='su'&&(mu.load===o||o.hold)||o&&!p.load&&o.stat=='terra'){mulo.job=[]}else if(mulo.job[0](p,d))mulo.job.shift()}}
-  else if(p&&capofila&&!p.occR&&(ozio>20||ordini.mulo>0||caricoDa())&&!op.some(o=>o.va===p)&&(mulo.cerca=(mulo.cerca||0)-d)<0){mulo.cerca=3;if(caricoDa()||nuovoLavoro()){const w=[1,8,4,0,2].map(g=>op.find(o=>o.pg==g&&o.att!='imb'&&o.st=='va'&&!o.va&&!o.c&&!o.pd)).find(Boolean);if(w){w.va=p;p.sopra=w=>{op.splice(op.indexOf(w),1);mulo.drv=w;mulo.p=p;mulo.job=[];p.pg=w.pg;p.occ=1}}}}
+  else if(p&&capofila&&!p.occR&&(ozio>20||ordini.mulo>0||caricoDa())&&!op.some(o=>o.va===p)&&(mulo.cerca=(mulo.cerca||0)-d)<0){mulo.cerca=3;if(caricoDa()||nuovoLavoro()){const w=[1,8,4,0,2,...crOp()].map(g=>op.find(o=>o.pg==g&&o.att!='imb'&&o.st=='va'&&!o.va&&!o.c&&!o.pd)).find(Boolean);if(w){w.va=p;p.sopra=w=>{op.splice(op.indexOf(w),1);mulo.drv=w;mulo.p=p;mulo.job=[];p.pg=w.pg;p.occ=1}}}}
   op.forEach(o=>{if(o.va&&!o.va.fus&&(o.va!==ra&&!parco.includes(o.va)||ozio<2&&!(ordini.mulo>0||ordini.ragno>0||caricoDa())||o.va===ra&&cur==1))o.va=null});
   if(capofila)ragnoVerde(d);
   /* camion chiamati dai colleghi e carico del rimorchio */
@@ -4561,7 +4562,7 @@ const scriviG=(da,t,extra)=>{t=orT(t);const io=Math.max(0,sv.pg);if(da===io){grR
 /* quando ho finito, quello che aspettava arriva uno alla volta */
 function grPasso(d){grT+=d;if(!grTen.length)return;grTen=grTen.filter(q=>q.f>grT);if(!grTen.length||grOcc()||grT-grUlt<GRP)return;const q=grTen.shift();grUlt=grT;grMetti(q.da,q.t,q.extra);suono_wa()}
 /* su ogni telefono: arriva il messaggio, si accetta o si lascia */
-function gruppo(d){ghPasso(d);if(!inTurno)return;grPasso(d);if(run&&!gpz){stPasso(d);fkPasso(d)}rfRicorda();aiPasso(d);/* le missioni restano tutte nell'app Missione: nel gruppo ce n'è al massimo una, solo se sono libero, e quando la prende un altro si aggiorna quella riga */
+function gruppo(d){ghPasso(d);if(!inTurno)return;grPasso(d);if(run&&!gpz){stPasso(d);fkPasso(d)}rfRicorda();aiPasso(d);crGruppo(d);/* le missioni restano tutte nell'app Missione: nel gruppo ce n'è al massimo una, solo se sono libero, e quando la prende un altro si aggiorna quella riga */
   if(mis&&mis.id!==ultMis&&(ermIo()||mis.pg<0&&!grOcc())){for(const m of chatG.filter(m=>m.mi&&!m.mio))grVia(m);ultMis=mis.id;misV=-1;scriviG(mis.da,MT[mis.t]?MT[mis.t].t(mis.arg):'',{mi:mis.id,...(mis.t=='viaggio'?{z:mis.arg}:{})});if(!mia&&!ermIo()&&mis.pg<0)suono_wa()}
   if(mis&&mis.pg>=0&&misV<0&&mis.id===ultMis){misV=mis.pg;const io=mis.pg===Math.max(0,sv.pg);if(!io){if(ermIo())scriviG(mis.pg,pick(['La prendo io','Vado io','Ci penso io','Ok, me ne occupo io']));else{const m=chatG.find(m=>m.mi===mis.id);if(m){m.t+=` (ci pensa ${nomeDa(mis.pg)})`;if(m.nl){m.nl=0;nonL=Math.max(0,nonL-1)}if($('wch')&&!$('fin').hidden)riempiChat()}}banT=0;if(mia&&mia.id===mis.id){mia=null;foglioSu=0;daiAura(-3);say('Troppo tardi: l’ha già presa '+nomeDa(mis.pg),4)}}}
   if(banT>0&&(banT-=d)<=0||banT<=0&&!$('wa').hidden&&!$('wa').dataset.f){$('wa').hidden=true}
@@ -4680,7 +4681,7 @@ const genteSp=()=>[...op,ros,luca,...(ant.su||antVia()?[]:[ant])];
 /* strada per uscire: corridoio, foglio delle firme, porta, tettoietta */
 function uscita(x,z){const P=[];if(z>62.6){if(x>-32.6)P.push([-31.4,68.25],[-33.95,68.35]);if(x>-35.2)P.push([-33.95,63.2]);P.push([-36.02,63.2])}if(z>61.6)P.push([-35.78,61.75,1]);P.push([-35.88,60.2],[-35.9,58.6],[-33.4,57.3],[-29.7,56.3],[-28.6,52]);return P}
 function iniziaSpo(){ini={arrivo:7.75+Math.random()*.25,fis:Math.random()};ritardo=0;iniT=2.2;abN=Math.random()*9e3|0;ab=null;abOut=null;Object.assign(erm,{fase:'via',arr:0,t:50});ant.su=false;
-  const l=genteSp();l.forEach(o=>{const pg=o===ros?5:o===luca?7:o===ant?6:o.pg,p=PSP[pg]||[-35.2,68.9,0];Object.assign(o,{x:p[0],z:p[1],h:p[2],f:0,st:'va',va:null,c:null,pd:null,att:null,y:0,Q:null,abT:0,pro:{t:74+Math.random()*42,h:p[2],P:null,i:0}})});
+  const l=genteSp();l.forEach(o=>{const pg=o===ros?5:o===luca?7:o===ant?6:o.pg,p=PSP[pg]||pg>=30&&crPosto(pg)||[-35.2,68.9,0];Object.assign(o,{x:p[0],z:p[1],h:p[2],f:0,st:'va',va:null,c:null,pd:null,att:null,y:0,Q:null,abT:0,pro:{t:74+Math.random()*42,h:p[2],P:null,i:0}})});
   if(!ermIo()){const p=PSP[Math.max(0,sv.pg)]||[-35.2,68.9,0];Object.assign(pe,{x:p[0],z:p[1],h:p[2],ch:p[2]})}}
 /* chi entra a turno già avviato non ha colpa: risulta firmato e parte dal piazzale */
 function iniEntra(t){for(const o of[ros,luca,ant])o.pro=null;ini.erm=0;if(t<TURNO-PRO-2){spG[1]=1;ritardo=0;ini.dentro=1;ini.via=t<TURNO-PRO-90?1:0;ini.sei=1;ini.erm=erm.fase!='via'?1:0;if(inSpo(pe.x,pe.z))Object.assign(pe,{x:14+Math.max(0,SCEGLI.indexOf(sv.pg))%9*.95,z:-1.6,h:2.6,ch:2.6});CAMs=null}}
@@ -5814,7 +5815,7 @@ function carriera(d){extra(d);mondoPasso(d);turnoPasso(d);carT+=d;if(inTurno&&ru
 const premioS=()=>sv.setP===lunedi();
 /* --- account: solo dove il salvataggio online è permesso. Vince chi ha più esperienza --- */
 let nuv=null,nuvS='cerco',nuvU='',nuvB=0;
-const CAMPI=['car','sp','mx','sz','up','tn','tnP','tnT','tnG','euro','aura','giorno','lettere','recG','piaz','setP','pila','sto','ves','vesP','sj','slo','rip','pg','cap','nat','nome','rec','gk','es','mk','pri','stg','se','pm','chv','vd','sett','tur','uff','fol'],estrai=()=>{const o={};for(const k of CAMPI)if(sv[k]!==undefined)o[k]=sv[k];return JSON.stringify(o)};
+const CAMPI=['car','sp','mx','sz','up','tn','tnP','tnT','tnG','euro','aura','giorno','lettere','recG','piaz','setP','pila','sto','ves','vesP','sj','slo','rip','pg','cap','nat','nome','rec','gk','es','mk','pri','stg','se','pm','chv','vd','sett','tur','uff','fol','anno'],estrai=()=>{const o={};for(const k of CAMPI)if(sv[k]!==undefined)o[k]=sv[k];return JSON.stringify(o)};
 function innesta(t){let o;try{o=JSON.parse(t)}catch(e){return false}if(!o||!o.car||typeof o.car!='object')return false;for(const k of CAMPI)if(k in o&&typeof o[k]===typeof(sv[k]??o[k]))sv[k]=o[k];if(!('gk' in o))sv.gk=null;if(!('stg' in o))sv.stg=null;sv.car=curaCar(sv.car);if(sv.pg==9&&sv.car.gr<8)sv.pg=-1;sv.nome=nomeOk(sv.nome);sv.euro=Math.max(0,+sv.euro||0);sv.giorno=Math.max(1,sv.giorno|0);for(const k in UP)sv.up[k]=clamp(sv.up[k]|0,0,3);euro=visto=sv.euro;salva();return true}
 async function aprNuvola(){if(!(window.claude&&claude.use)){nuvS='tel';return}try{const[db,u]=await Promise.all([claude.use('db'),claude.use('user')]);const id=u&&await u.id();if(!db||!id){nuvS='tel';return}nuv=db.doc('data/users/'+id);const s=await nuv.get();if(s.metadata&&s.metadata.fromCache)throw 0;if(s.exists){const o=leggiS(s.data());if(o)trovataS(o)}nuvS='ok';nuvU='';if(!codP)nuvola()}catch(e){nuv=null;nuvS='tel'}}
 setTimeout(aprNuvola,6000);
@@ -7582,8 +7583,8 @@ function crApplica(id,n,v){const l=crCura(v),q=i=>CRV[i][2][l[i]][1],H=q(6),C=q(
   const P=MOD.pg[id]||(MOD.pg[id]=new Persona(id));for(const m of P.m)for(const k in m){const i=models.indexOf(m[k]);if(i>=0)models.splice(i,1);gl.deleteVertexArray(m[k].vao)}P.m=[{},{},{}];P.ch={};P.v_=n+v;for(let i=CODA.length;i--;)if(CODA[i][0]===P)CODA.splice(i,1)}
 /* chi arriva con un personaggio che questo telefono non conosce ancora si vede comunque, con un aspetto qualunque */
 for(let i=30;i<50;i++){TIPI_[i]=TIPI_[7];VISI[i]=VISI[7];ABR[i]=ABR[7];abMetti(i,ABR[7]);PGN0[i]='Collega';COL[i]='#90a4ae';MOD.pg[i]=new Persona(i)}
-function crMetti(L){crL=L.filter(q=>q&&q.id>=30&&q.id<49&&nomeOk(q.n)).map(q=>({id:q.id|0,n:nomeOk(q.n),v:crTesto(crCura(q.v)),chi:nomeOk(q.chi)}));for(const q of crL)if(MOD.pg[q.id].v_!==q.n+q.v)crApplica(q.id,q.n,q.v);
-  SCEGLI.splice(0,SCEGLI.length,...SCEGLI.filter(i=>i<30),...crL.map(q=>q.id))}
+function crMetti(L){crL=L.filter(q=>q&&q.id>=30&&q.id<49&&nomeOk(q.n)).map(q=>({id:q.id|0,n:nomeOk(q.n),v:crTesto(crCura(q.v)),chi:nomeOk(q.chi),p:typeof q.p=='string'?q.p.slice(0,160):''}));for(const q of crL)if(MOD.pg[q.id].v_!==q.n+q.v)crApplica(q.id,q.n,q.v);
+  SCEGLI.splice(0,SCEGLI.length,...SCEGLI.filter(i=>i<30),...crL.map(q=>q.id));if(typeof CRPA_ok!='undefined'){crFrasi();if(inTurno&&!ospite)aggiornaOp()}}
 try{crMetti(JSON.parse(localStorage.getItem('piazzale-personaggi'))||[])}catch(e){}
 const crChi=(f,o={})=>window.PERSONAGGI_P({n:sv.nome,s:rqS(sv.nome,sv.cod),f,o}),crSi=()=>!!window.PERSONAGGI_P&&!!sv.nome&&!!sv.cod;
 const crPrende=r=>{if(!r||!Array.isArray(r.l))return 0;crMetti(r.l);crOk=1;try{localStorage.setItem('piazzale-personaggi',JSON.stringify(crL))}catch(e){}
@@ -7596,7 +7597,7 @@ const crTasti=()=>crSi()?`<div class="due"><button data-a="cre"${crMio(sv.pg)?''
 /* ogni tanto, e subito se in giro c'è qualcuno che non conosco */
 if(window.PERSONAGGI_P)setInterval(()=>{if(document.hidden||!codDb||crE)return;const ig=[...altri.values()].some(a=>a.r&&a.pg>=30&&!SCEGLI.includes(a.pg));if(performance.now()-crU>(ig?1e4:crOk?18e4:15e3))crLeggi(1)},3000);
 /* --- l'editor --- */
-function crApri(id,torna){const q=id?crMio(id):null;if(id&&!q)return torna();scelta=1;crE={id:q?q.id:0,n:q?q.n:'',l:q?crCura(q.v):crCaso(),t:0,g:.35,torna,q};crPag()}
+function crApri(id,torna){const q=id?crMio(id):null;if(id&&!q)return torna();scelta=1;crE={id:q?q.id:0,n:q?q.n:'',l:q?crCura(q.v):crCaso(),t:0,g:.35,torna,q,p:crPLeggi(q&&q.p)};crPag()}
 const crCaso=()=>CRV.map(([,n,o],i)=>i==6?Math.random()*7|0:i>18&&i!=35?Math.random()<.3?1+Math.random()*(o.length-1)|0:0:i==9||i==12||i==14?Math.random()<.25?1+Math.random()*(o.length-1)|0:0:Math.random()*o.length|0);
 let crT_=0;const crVedi=()=>{clearTimeout(crT_);crT_=setTimeout(()=>{if(crE)crApplica(49,crE.n||'Prova',crTesto(crE.l))},30)};
 function crPag(){if(!crE)return;crVedi();/* l'elenco è lungo: resta dov'era */const el=$('fin').querySelector('.crs'),su=el&&crE.tv===crE.t?el.scrollTop:0;crE.tv=crE.t;finestra(`<div class="crt" role="tablist">${CRT.map((n,i)=>`<button role="tab" data-a="t" data-n="${i}" aria-selected="${i==crE.t}" aria-pressed="${i==crE.t}">${n}</button>`).join('')}</div><div class="crs">${CRV.map((q,i)=>q[0]!=crE.t?'':crRiga(q,i)).join('')}</div><div class="due tre"><button data-a="ca">A caso</button><button data-a="gi">${crE.gi?'Davanti':'Di spalle'}</button><button data-a="no">Annulla</button></div><button class="gr" data-a="ok">${crE.id?'Avanti':'Avanti: scegli il nome'}</button>`,
@@ -7604,12 +7605,12 @@ function crPag(){if(!crE)return;crVedi();/* l'elenco è lungo: resta dov'era */c
 const crCol=i=>/^(Pelle|Occhi|Colore.*|Pantaloni|Scarpe|Secondo colore|Montatura|Lenti|Polsi|Suola)$/.test(CRV[i][1])&&typeof CRV[i][2][crE.l[i]][1]=='number';
 const crRiga=(q,i)=>{const o=q[2][crE.l[i]];return`<div class="crr"><button data-a="giu" data-n="${i}" aria-label="${q[1]}: prima">‹</button><span><small>${q[1]}</small><b>${crCol(i)?`<i style="background:#${o[1].toString(16).padStart(6,'0')}"></i>`:''}${o[0]}</b></span><button data-a="su" data-n="${i}" aria-label="${q[1]}: dopo">›</button></div>`};
 function crCambia(i,s){const n=CRV[i][2].length;crE.l[i]=(crE.l[i]+s+n)%n;crPag()}
-function crNome(m=''){finestra(`<h2>${crE.id?'Il nome':'Come si chiama?'}</h2><p>Lo vedono tutti e lo può scegliere chiunque.${crE.id?'':' Poi lo cambi quando vuoi, tu o Tobolo.'}</p><input id="crn" class="codi nome" type="text" maxlength="14" autocomplete="off" aria-label="Nome del personaggio" value="${crE.n}"><p id="crm" role="status">${typeof m=='string'?m:''}</p><button class="gr" data-a="si">Salva il personaggio</button>${crE.id?'<button data-a="via">Elimina il personaggio</button>':''}<button data-a="no">Torna all’aspetto</button>`,
-  {si:crSalva,no:()=>{crE.n=nomeOk($('crn').value);crPag()},via:()=>finestra(`<h2>Elimino ${crE.q.n}?</h2><p>Sparisce per tutti e non si torna indietro. I progressi di chi lo usava restano.</p><button data-a="si">Sì, elimina</button><button class="gr" data-a="no">No</button>`,{no:()=>crNome(),si:crVia},'cre')},'cre');
+function crNome(m=''){finestra(`<h2>${crE.id?'Il nome':'Come si chiama?'}</h2><p>Lo vedono tutti e lo può scegliere chiunque.${crE.id?'':' Poi lo cambi quando vuoi, tu o Tobolo.'}</p><input id="crn" class="codi nome" type="text" maxlength="14" autocomplete="off" aria-label="Nome del personaggio" value="${crE.n}"><p id="crm" role="status">${typeof m=='string'?m:''}</p><button class="gr" data-a="si">Avanti: le passioni</button>${crE.id?'<button data-a="via">Elimina il personaggio</button>':''}<button data-a="no">Torna all’aspetto</button>`,
+  {si:()=>{const n=crE.n=nomeOk($('crn').value);if(n.length<2)return void($('crm').textContent=CRER.nome);if(CRN().includes(nomeN(n)))return void($('crm').textContent=CRER.preso);crPass()},no:()=>{crE.n=nomeOk($('crn').value);crPag()},via:()=>finestra(`<h2>Elimino ${crE.q.n}?</h2><p>Sparisce per tutti e non si torna indietro. I progressi di chi lo usava restano.</p><button data-a="si">Sì, elimina</button><button class="gr" data-a="no">No</button>`,{no:()=>crNome(),si:crVia},'cre')},'cre');
   for(const t of['keydown','keyup'])$('crn').addEventListener(t,e=>e.stopPropagation())}
 const CRER={nome:'Il nome deve avere da 2 a 14 lettere.',preso:'Questo nome c’è già. Scegline un altro.',tanti:'Ne hai già creati tre: modificane o eliminane uno.',pieno:'I posti sono finiti: chiedi a Tobolo di toglierne uno.',via:'Questo personaggio non c’è più.',tuo:'Lo può cambiare solo chi l’ha creato, o Tobolo.',codice:'Il registro non riconosce il tuo codice.'};
-async function crSalva(){const e=$('crm'),n=nomeOk($('crn').value);if(crB||!crE)return;crE.n=n;if(n.length<2)return void(e.textContent=CRER.nome);if(CRN().includes(nomeN(n)))return void(e.textContent=CRER.preso);crB=1;e.textContent='Salvo…';let r;try{r=await crChi('metti',{...(crE.id?{id:crE.id}:{}),n,v:crTesto(crE.l)})}catch(x){}crB=0;
-  if(!crE)return;if(!r||!r.ok){if($('crm'))$('crm').textContent=r?CRER[r.err]||'Non ci sono riuscito. Riprova.':'Non riesco a collegarmi. Riprova.';return}crPrende(r);const f=crE.torna;if(!crE.id){sv.pg=r.id;if(typeof seE=='function')seE('cre')}crE=null;salva();suono('fine');f()}
+async function crSalva(){const e=$('crm'),n=crE&&crE.n;if(crB||!crE)return;if(crE.p.length<3)return;crB=1;e.textContent='Salvo…';let r;try{r=await crChi('metti',{...(crE.id?{id:crE.id}:{}),n,v:crTesto(crE.l),p:crPScrivi(crE.p)})}catch(x){}crB=0;
+  if(!crE)return;if(!r||!r.ok){const m=r?CRER[r.err]||'Non ci sono riuscito. Riprova.':'Non riesco a collegarmi. Riprova.';r&&/nome|preso/.test(r.err)?crNome(m):$('crm')&&($('crm').textContent=m);return}crPrende(r);const f=crE.torna;if(!crE.id){sv.pg=r.id;if(typeof seE=='function')seE('cre')}crE=null;salva();suono('fine');f()}
 async function crVia(){if(crB||!crE)return;crB=1;let r;try{r=await crChi('togli',{id:crE.id})}catch(x){}crB=0;if(!crE)return;if(!r||!r.ok)return crNome(r?CRER[r.err]||'Non ci sono riuscito. Riprova.':'Non riesco a collegarmi. Riprova.');crPrende(r);const f=crE.torna;crE=null;f()}
 /* il telefono dritto lascia la metà alta al personaggio, di traverso la metà sinistra */
 function crCam(){const vt=innerHeight>innerWidth,v=crE.t<2,s=CRV[11][2][crE.l[11]][1],D=v?vt?1.4:1.05:vt?5.4:3.0,y=(v?1.64:.93)*s;crE.gr=(crE.gr||0)+((crE.gi?Math.PI:0)-(crE.gr||0))*.14;crE.g=crE.gr+Math.sin(performance.now()*.0006)*.55;
@@ -7617,6 +7618,71 @@ function crCam(){const vt=innerHeight>innerWidth,v=crE.t<2,s=CRV[11][2][crE.l[11
 /* --- Menù di Tobolo → Personaggi creati --- */
 async function crMenu(torna){const pag=m=>finestra(`<h2>Personaggi creati</h2><p id="crs" role="status">${m||(crL.length?'Tocca quello da cambiare o eliminare.':'Nessuno ne ha ancora creato uno.')}</p><div class="mot">${crL.map(q=>`<button data-a="m" data-n="${q.id}">${q.n}<small>Creato da ${q.chi||'?'}</small></button>`).join('')}</div><button class="gr" data-a="ok">Indietro</button>`,{ok:torna,m:n=>{if(inTurno||gpz)return pag('Si cambiano dal menu iniziale, fuori dal turno.');crApri(+n,()=>{scelta=0;pag()})}});
   pag('Leggo l’elenco…');const v=await crLeggi(1);if($('crs'))pag(v?'':'Non riesco a collegarmi. Riprova tra poco.')}
+</script>
+<script>
+/* ===== I PERSONAGGI CREATI DAI GIOCATORI VIVONO NEL PIAZZALE (1/1/2027, chiesto dal proprietario: «veramente esistenti», «chiedi loro 3 o più passioni», «devi fargli scrivere le loro passioni la prossima volta che giocano») =====
+   Chi ha creato un personaggio ne scrive da 3 a 6 passioni, parole sue: glielo si chiede quando lo crea e, a chi l'aveva già fatto, alla prima apertura del gioco (`crChiedi`).
+   Quando nessuno lo usa il personaggio lavora da solo come gli altri colleghi del computer: spogliatoi, firma, giro, pedane, misti, muletto se serve.
+   Delle passioni parla nel gruppo sul telefono (`crGruppo`): le frasi NON si registrano, deciso dal proprietario, e i fumetti non ci sono più. Nel registro è la riga `p`, passioni separate da «|».
+   Se la parola scritta si riconosce (CRPA: nome e radici) usa frasi su misura, se no CRPG. Niente maschile o femminile riferito a chi parla. */
+const CRPA_ok=1,CRPA=[
+['Calcio','calci|pallon|roma|lazio|napoli|juve|inter|milan',['Domenica c’è la partita: non chiamatemi','Quello era rigore, lo vedeva pure il gabbiano','Il calcio è semplice: basta non farlo giocare a me','Novanta minuti di sofferenza, e pago pure l’abbonamento']],
+['Palestra','palestra|fitness|pesi|bodybuild|crossfit',['Oggi gambe. Domani mi portate voi','Alzare pedane vale come palestra, vero?','La scheda dice riposo. Io la scheda la rispetto','Un’altra serie e poi vi raggiungo']],
+['Motori','motor|auto|macchin|formula|rally|tuning',['Sentite che motore! Questa è musica','Il muletto, con due ritocchi, farebbe i duecento','La domenica la passo sotto al cofano','Prima si scalda il motore, poi si parla']],
+['Moto','moto|scooter|vespa',['Appena esce il sole, tiro fuori la moto','Due ruote, una curva e passa tutto','Il casco lo metto sempre, pure per scendere le scale','La strada più bella è quella che non porta al lavoro']],
+['Pesca','pesca|pescar',['Ieri ho preso un pesce così! No, così!','A pesca si sta zitti. Dovreste provare','Il segreto è la pazienza. E l’esca giusta','Oggi il mare è perfetto, e io sto qui']],
+['Mare','mare|spiaggia|nuot|surf|barca|vela|sub',['Il mio ufficio ideale ha la sabbia per terra','Un tuffo adesso risolverebbe tutto','Col mare così vicino, lavorare è una cattiveria','A giugno mi trovate solo in spiaggia']],
+['Cucina','cucin|mangia|cibo|carbonara',['Stasera cucino io. Portate fame','Il sugo deve cuocere piano, come certe giornate','Il segreto? Aglio, olio e niente fretta','Ho portato la parmigiana. Chi arriva tardi guarda']],
+['Pizza','pizz',['La pizza del venerdì è sacra','L’ananas sulla pizza? Chiamate Caschetti','L’impasto riposa due giorni. Beato lui','Una margherita fatta bene e torna il buonumore']],
+['Musica','music|chitarr|cantar|canto|rap|trap|batteria|pianoforte',['Questo bip del muletto è quasi a tempo','Se alzate la radio, lavoro il doppio','Stanotte ho suonato fino alle due. Contenti i vicini','Ogni giornata ha la sua canzone. Questa è un lento']],
+['Concerti','concert|festival',['Sono senza voce: ieri c’era il concerto','Sotto al palco, sempre. Indietro si sente uguale ma non vale','Ho preso i biglietti! Adesso mi servono le ferie','Il bis è la parte migliore. Come a pranzo']],
+['Videogiochi','videogio|play|gaming|giochi|xbox|fortnite|nintendo',['Ancora una partita e poi dormo. Erano le tre','Se sbaglio, posso ricaricare il salvataggio?','Nel gioco guido meglio. Giuro','Questo livello è difficile: c’è pure Ermanno']],
+['Film e serie','film|serie|cinema|netflix|anime',['Niente anticipazioni! Sono alla terza puntata','Ieri ho detto: solo un episodio. Ne ho visti sei','Questo piazzale meriterebbe una serie','Il finale non m’è piaciuto. L’avrei scritto meglio io']],
+['Viaggi','viagg|aere',['La valigia è già pronta. Mancano solo i soldi','Ogni nave che parte, parto pure io. Con la testa','Ho messo una puntina sulla mappa. Anzi, dodici','Il viaggio più lungo è da lunedì a venerdì']],
+['Cani','cane|cani',['Il mio cane mi capisce meglio di certi colleghi','Devo finire in orario: mi aspetta per la passeggiata','Ha mangiato una scarpa. Sempre quella buona','Visto che foto? È il cane più bello del mondo']],
+['Gatti','gatt',['Il gatto stanotte ha deciso che si sveglia alle quattro','A casa comanda il gatto. Io pago l’affitto','Mi ha guardato male e sono uscito di casa col sorriso','Dorme venti ore al giorno. Lo ammiro']],
+['Montagna','montagn|trekking|sci|escurs',['Domenica si cammina: tremila metri e un panino','In cima c’è un silenzio che qui ve lo sognate','Gli scarponi buoni si vedono in discesa','Aria buona, polenta e nessun telefono']],
+['Campagna e orto','orto|campagn|giardin|piante',['I pomodori quest’anno sono venuti uno spettacolo','Ho l’orto pieno di zucchine. Domani ve le porto','La terra non ha fretta, e manco io','Se piove stanotte, domani sorride pure l’insalata']],
+['Caccia ai funghi','fungh',['Il posto dei porcini non ve lo dico nemmeno sotto tortura','Ha piovuto e poi è uscito il sole: lo sapete che vuol dire','Il cestino è sempre in macchina, non si sa mai','Si parte alle cinque. Chi dorme non trova funghi']],
+['Tecnologia','tecnolog|computer|informatic|telefon|elettronic',['Hai provato a riavviare il muletto?','È uscito il telefono nuovo. Identico, ma costa di più','C’è un’applicazione pure per questo','La batteria al due per cento è uno sport estremo']],
+['Corsa','corsa|correre|maratona|running',['Stamattina dieci chilometri, prima del caffè','Non scappo da Ermanno: mi alleno','Il primo chilometro è una bugia. Poi passa','Le scarpe nuove corrono da sole. Io le seguo']],
+['Bicicletta','bici|ciclis|mtb',['In salita si pensa, in discesa si canta','La macchina? Ho due ruote e due gambe','Ho bucato ieri. E pure l’altro ieri','Sessanta chilometri di domenica, e poi una bella dormita']],
+['Ballo','ball|danza|discotec|salsa',['Sabato si balla fino a tardi!','Attenzione: se parte la musica giusta, io parto','Un passo avanti, due indietro. Come il lavoro qui','Il piazzale è grande: ci verrebbe una pista perfetta']],
+['Fantacalcio','fantacalcio',['Ho lasciato in panchina quello che ha segnato. Come sempre','Mezzo punto! Ho perso per mezzo punto!','Nessuno tocchi il mio attacco: ci ho speso tutto','Chi mi cambia un portiere per un miracolo?']],
+['Caffè','caff',['Senza il terzo caffè non garantisco niente','Il caffè si prende in piedi, zitti e amaro','Questo caffè della macchinetta è un reato','Prima il caffè, poi le domande']],
+['Famiglia','famigl|figli|moglie|marito|nipot',['Stasera a casa siamo in quindici. Aiuto','La domenica si pranza tutti insieme, non si discute','Finisco il turno e volo a casa, mi aspettano','Mi hanno fatto un disegno: ci sono pure io col muletto']],
+['Libri','libr|legger|lettura|fumett|manga',['Ancora un capitolo, ho detto. Era mezzanotte','Un buon libro pesa meno di una pedana, e porta più lontano','Sto leggendo un giallo. Secondo me è stato il maggiordomo','In pausa leggo: non disturbate il finale']],
+['Dormire','dorm|sonno|letto|pisolin',['Il mio sport preferito? Il pisolino','Dormire è gratis, ed è ancora la cosa più bella','La sveglia e io non ci parliamo più','Cinque minuti! Lo dico pure da sveglio, per abitudine']],
+['Moda e scarpe','moda|scarp|vestit|shopping',['Il gilet arancione quest’anno va tantissimo','Scarpe nuove: girate al largo con quel muletto!','Pure in piazzale si può avere stile','L’armadio è pieno e non ho niente da mettere']],
+['Oroscopo','oroscop|astrolog',['Oggi Mercurio è contro. Si vede da come parcheggiate','Le stelle dicono: evita le discussioni e Ermanno','Di che segno sei? Ah, ecco, adesso capisco tutto','L’oroscopo diceva giornata tranquilla. Ha mentito']],
+['Fai da te','fai da te|bricolage|falegnam|riparar',['L’ho aggiustato io. Infatti balla','Con una vite e un po’ di nastro si ripara il mondo','A casa ho costruito una mensola. Storta, ma mia','Mi sono avanzati tre pezzi. Di solito è un buon segno']]];
+const CRPG=['Argomento del giorno: {x}. Chi comincia?','Oggi lavoro qui, ma con la testa sto su altro: {x}','Nella vita servono due cose. La prima è il caffè, la seconda: {x}','Se qualcuno vuole parlare di cose serie, io propongo: {x}','Finito il turno, finalmente: {x}!','Sul modulo c’era scritto «interessi». Ho risposto: {x}'];
+/* riga del registro ↔ passioni */
+const CRPN=24,crPUna=t=>String(t??'').normalize('NFC').replace(/[^\p{L}\p{N} ’'.,-]/gu,'').replace(/'/g,'’').replace(/\s+/g,' ').trim().slice(0,CRPN).trim(),crPLeggi=p=>{const l=[];if(typeof p=='string')for(const q of p.split('|').slice(0,6)){const t=crPUna(q);if(t.length>1&&!l.some(x=>x.toLowerCase()==t.toLowerCase()))l.push(t)}return l},crPScrivi=l=>crPLeggi(l.join('|')).join('|');
+/* ciclismo e calcio non si confondono: vince la radice più lunga, all'inizio di una parola */
+function crPTipo(t){t=t.toLowerCase();let b=null,n=0;for(const q of CRPA)for(const k of q[1].split('|'))if(k.length>n&&(' '+t).includes(' '+k)){b=q;n=k.length}return b}
+let crF={};function crFrasi(){crF={};for(const q of crL){const l=crPLeggi(q.p);if(l.length)crF[q.id]=l.flatMap(t=>{const a=crPTipo(t);return a?a[2]:CRPG.map(f=>f.replace('{x}',t))})}}
+/* ogni due o tre minuti uno di loro scrive nel gruppo, mai due volte la stessa frase finché ce ne sono altre */
+let crGt=70,crGu=[];function crGruppo(d){if(!run||!inTurno||gpz||(crGt-=d)>0)return;crGt=130+Math.random()*80;const l=op.filter(o=>o.pg>=30&&o.st!='ko'&&crF[o.pg]);if(!l.length)return;const o=pick(l),F=crF[o.pg],n=F.filter(t=>!crGu.includes(t)),t=pick(n.length?n:F);crGu.push(t);if(crGu.length>40)crGu.shift();scriviG(o.pg,t)&&suono_wa()}
+/* quelli di turno: al massimo sei insieme, a rotazione di giorno in giorno */
+const CRMX=6,crOp=()=>{const l=crL.map(q=>q.id);if(l.length<=CRMX)return l;const k=(sv.giorno|0)*CRMX%l.length;return[...l,...l].slice(k,k+CRMX)};
+/* posti negli spogliatoi e giro del piazzale */
+const CRSP=[[-35.05,64.6,1.5],[-34.95,67.4,-1.5],[-35.05,70.4,1.5],[-32.7,69.2,-1.5],[-32.75,70.7,1.5],[-34.95,71.9,-1.5]],CRGI=[[4,17],[-10,7],[9,-7],[-15,33],[8,41],[1,11.5],[-17,-7],[14,2],[-13,28]];
+const crPosto=pg=>CRSP[Math.max(0,crOp().indexOf(pg))%CRSP.length];
+/* il mestiere: tre tappe del giro con due chiacchiere, poi un viaggio dal mucchio dei misti, uno alla volta. Falso = ci pensa il resto di mestiere() */
+function crLavora(o,d,vicino){if(o.c||o.mis)return false;const k=o.k=o.k??o.pg*5,p=CRGI[k%CRGI.length];if((o.gi=(o.gi||0)+d)<45&&!vai(o,p[0]+(o.pg%3-1)*.9,p[1]+(o.pg%2)*.9,1.7,d))return true;o.gi=0;o.k++;o.t=3+Math.random()*5;
+  if(vicino&&Math.random()<.6)bolla(o,pick(['Qui è tutto a posto','Serve una mano?','Bel lavoro, bravi','Un caffè e si riparte','Fa freddo oggi, eh?']),'ciao',2.8,2.2*MOD.sc[o.pg]);
+  if(o.k%3==0&&!op.some(w=>w!==o&&w.mis))o.mis=1;return true}
+/* --- la pagina delle passioni: si scrivono a mano --- */
+function crPass(m=''){if(!crE)return;const E=['per esempio: pesca','per esempio: le moto','per esempio: cucinare','facoltativa','facoltativa','facoltativa'];finestra(`<h2>${crE.ch?`Racconta ${crE.n}`:`Chi è ${crE.n}?`}</h2><p>${crE.ch?'Il tuo personaggio adesso vive nel piazzale: quando non lo usa nessuno lavora con gli altri. ':'Quando non lo usa nessuno lavora nel piazzale con gli altri. '}Scrivi almeno tre passioni o interessi: ne parlerà nel gruppo, e lo leggono tutti.</p>${E.map((t,i)=>`<input class="codi nome crp" type="text" maxlength="${CRPN}" autocomplete="off" aria-label="Passione ${i+1}" placeholder="${i+1}. ${t}">`).join('')}<p id="crm" role="status">${typeof m=='string'?m:''}</p><button class="gr" data-a="si">Salva</button>${crE.ch?'<button data-a="no" id="crd" hidden>Più tardi</button>':'<button data-a="no">Torna al nome</button>'}`,
+  {si:()=>{crPPrendi();if(crE.p.length<3)return void($('crm').textContent=`Ne servono almeno tre, diverse: ${crE.p.length?`ne hai scritte ${crE.p.length}`:'non ne hai ancora scritte'}.`);crSalva().then(()=>{/* senza linea non si resta chiusi qui */if($('crd'))$('crd').hidden=false})},no:()=>{crPPrendi();if(crE.ch){const f=crE.torna;crE=null;f()}else crNome()}},crE.ch?'tit acc':'cre');
+  $('fin').querySelectorAll('.crp').forEach((e,i)=>{e.value=crE.p[i]||'';for(const t of['keydown','keyup'])e.addEventListener(t,k=>k.stopPropagation())})}
+const crPPrendi=()=>{crE.p=crPLeggi([...$('fin').querySelectorAll('.crp')].map(e=>e.value.replace(/\|/g,' ')).join('|'))};
+/* chi aveva già creato un personaggio senza passioni: glielo si chiede dal menu iniziale, anche mentre sceglie chi guida; «Più tardi» compare solo se manca la linea */
+const crFatti=new Set();
+function crChiedi(){if(!crOk||inTurno||gpz||crE||crB||!sv.nome||!$('fin')||$('fin').hidden||!$('fin').querySelector(scelta?'.pgs':'h1'))return;const q=crL.find(q=>nomeN(q.chi)===nomeN(sv.nome)&&crPLeggi(q.p).length<3&&!crFatti.has(q.id));if(!q)return;crFatti.add(q.id);crE={id:q.id,n:q.n,l:crCura(q.v),t:0,g:0,torna:scelta&&crRidi||titolo,q,p:crPLeggi(q.p),ch:1};crPass()}
+if(window.PERSONAGGI_P)setInterval(()=>{try{if(!document.hidden)crChiedi()}catch(e){}},1500);
+crFrasi();
 </script>
 <script>
 /* --- viaggio delle pedane: quando i posti al 17 sono tutti pieni arriva il camion col pavimento mobile
@@ -13687,7 +13753,7 @@ function pirFischio(q,l,P,T){if(!saOk()||pirFn>2||!(T>.4))return false;let i=Mat
 function pirColpo(q,l,P){if(!saOk())return false;const t=ac.currentTime,n='fub'+(Math.random()*5|0),r=(l>160?.82:1)*(.92+Math.random()*.16),k=pirNodo(n,q,r,l,P,t,Math.max(900,14000-l*34));if(!k)return false;k.s.start(t);
   const e=pirNodo(n,q*.24,r*.94,l,P,t,750);if(e)e.s.start(t+.32+Math.random()*.25);saU.n=(saU.n||0)+1;saU.u=n;if(q>.12&&Math.random()<.35)setTimeout(()=>saUno('fucr',q*.35),260);return true}
 /* tutti pronti prima del primo lancio */
-function pirCarica(){if(pirFc||!saOk()||!pirSi())return;pirFc=1;['fis0','fis1','fis2','fis3','fis4','fis5','fub0','fub1','fub2','fub3','fub4','fusc','fucr'].forEach((n,i)=>setTimeout(()=>saCar(n),i*120))}
+function pirCarica(){if(pirFc||!saOk()||!pirSi()&&!pirAS())return;pirFc=1;['fis0','fis1','fis2','fis3','fis4','fis5','fub0','fub1','fub2','fub3','fub4','fusc','fucr'].forEach((n,i)=>setTimeout(()=>saCar(n),i*120))}
 function pirRumore(k,P,v,T){const e=CAM.e,l=Math.hypot(P[0]-e[0],P[1]-e[1],P[2]-e[2]),q=v*clamp(60/(l+25),.08,1),r=Math.min(1.1,l/420);if(q<.03||pirN[3]>4&&k!='botto')return;pirN[3]++;setTimeout(()=>{pirN[3]--;if(document.hidden||!ac||!sv.audio)return;if(k=='su')return pirFischio(q,l,P,T)||saUno('fusc',q*.5)||rumore(.5,.05*q,2600);if(k=='crep')return saUno('fucr',q*.55)||rumore(.6,.06*q,4200);pirColpo(q*.95,l,P)||(rumore(.5,.35*q,240),nota(70,0,.35,.12*q,'sine',34))},r*1000)}
 /* --- spettacoli --- */
 function pirScaletta(seme,dur,gr,tx){const r=pirRng(seme*7919+13),E=[],c=()=>FUC[r()*FUC.length|0],ev=(t,ty,a,b,z=1)=>E.push({t,ty,a:a||c(),b:b||c(),z:z*(.88+r()*.24),p:r(),x:r()-.5,y:r(),k:r()});
@@ -13698,6 +13764,11 @@ function pirScaletta(seme,dur,gr,tx){const r=pirRng(seme*7919+13),E=[],c=()=>FUC
 function pirShow(seme,dur,gr,tx,da=0){pirS={E:pirScaletta(seme,dur,gr,tx),t:da,i:0,dur,gr};while(pirS.i<pirS.E.length&&pirS.E[pirS.i].t<da)pirS.i++;pirAt=0}
 /* punti di lancio: una griglia fissa di 150 metri, si tengono i quattro più davanti a chi guarda */
 function pirPunti(){const e=CAM.e,x=pirAz!=null?Math.sin(pirAz):CAM.t[0]-e[0],z=pirAz!=null?Math.cos(pirAz):CAM.t[2]-e[2],l=Math.hypot(x,z)||1,G=150,L=[];for(let i=-3;i<=3;i++)for(let j=-3;j<=3;j++){const X=(Math.round(e[0]/G)+i)*G,Z=(Math.round(e[2]/G)+j)*G,d=D(X,Z,e[0],e[2]);if(d<170||d>390)continue;L.push([X,Z,Math.acos(clamp(((X-e[0])*x+(Z-e[2])*z)/d/l,-1,1))+d*.0006,d])}pirA=L.sort((a,b)=>a[2]-b[2]).slice(0,4)}
+/* --- Capodanno alla prima riapertura (1/1/2027, chiesto dal proprietario): per tutto gennaio ogni giocatore, la prima volta che rientra nel piazzale o nel porto, ha il suo conto alla rovescia e lo spettacolo con l'anno nuovo. Una volta sola: sv.anno, salvato coi progressi --- */
+let pirAt_=0;const pirAn=()=>{const q=window.FUA||0;if(q)return q;const n=new Date();return !n.getMonth()&&!window.PROVA&&!window.IV_NO?n.getFullYear():0},pirAS=()=>{const a=pirAn();return!!a&&(sv.anno|0)<a};
+function pirAnno(d){if(!pirAS()){if(pirAt_){pirAt_=0;pirConto(0)}return}if(!inTurno||!(run&&cur<4||gpz)||mini||inGara()||document.hidden||pirS&&pirS.gr){if(pirAt_>4)pirConto(0);pirAt_=Math.min(pirAt_,3.9);return}
+  const p=pirAt_;pirAt_+=d;if(p<4&&pirAt_>=4)pirDi('Il tuo Capodanno sta per cominciare!');for(let i=0;i<5;i++)if(p<5+i&&pirAt_>=5+i)pirConto(5-i);
+  if(pirAt_>=10){pirAt_=0;pirConto(0);const a=pirAn();sv.anno=a;salva();pirShow(a*10+1,120,1,String(a));pirS.an=1;pirDi(`Buon ${a}! Fermati e guarda il cielo`)}}
 function pirPasso(d){pirCarica();if(!(d>0))return;for(let i=pirB.length;i--;){const b=pirB[i],p=b.t;b.t+=d;if(b.ty<20&&p<0&&b.t>=0||b.ty<20&&p==0&&!b.su){b.su=1;if(b.ty!=9){b.nu=1;pirRumore('botto',b.P,b.v*Math.min(1.3,b.z)*(b.z>1.5?1.1:1));if(!b.fi)pirB.push({P:b.P,ty:31,c1:b.c1,c2:b.c1,z:b.z,t:0,L:.34});if(GL_<2&&pirB.length<52&&!b.fi)pirB.push({P:b.P,ty:30,c1:b.c1,c2:b.c1,z:b.z,t:0,L:7})}else pirRumore('crep',b.P,b.v)}if(b.ty==6&&p<1&&b.t>=1)pirRumore('crep',b.P,b.v);/* si divide: ogni pezzo scoppia a sua volta */if(b.ty==11&&b.t>.86&&!b.dv){b.dv=1;const n=GL_>1?5:9,V=14*b.z*(1-Math.exp(-1.29))/1.5;for(let k=0;k<n;k++){const y=1-2*(k+.5)/n,q=Math.sqrt(1-y*y),a=k*2.4;pirB.push({P:[b.P[0]+Math.cos(a)*q*V,b.P[1]+y*V-b.z*.8,b.P[2]+Math.sin(a)*q*V],ty:k%2?0:6,c1:k%2?b.c1:b.c2,c2:FUC[6],z:b.z*.42,t:-k*.05-.01,v:b.v*.35,L:2,a:0,b:0,fi:1})}}if(b.t>b.L)pirB.splice(pirB.indexOf(b),1)}
   const F=[0,0,0];for(const b of pirB)if(b.nu&&b.t<.8){const e=CAM.e,l=Math.hypot(b.P[0]-e[0],b.P[1]-e[1],b.P[2]-e[2]),k=Math.exp(-b.t*5)*b.z*Math.min(1,150/(l+40))*.55;for(let i=0;i<3;i++)F[i]+=(b.c1[i]*.8+.2)*k}for(let i=0;i<3;i++)pirL[i]=Math.min(1.1,F[i]);
   pirK=Math.max(0,pirK-d);let bu=0;
@@ -13705,7 +13776,8 @@ function pirPasso(d){pirCarica();if(!(d>0))return;for(let i=pirB.length;i--;){co
     if(pirH==null)pirH=s<dur-12?h-1:h;/* chi entra a spettacolo iniziato lo vede dal punto in cui è */if(h!=pirH){pirH=h;if(s<dur-12){const tx=me?String(D_.getFullYear()):String(D_.getHours());pirShow(h,dur,1,tx,s);if(gpz||run)pirDi(me?`Buon ${D_.getFullYear()}! Fermati e guarda il cielo`:`Sono le ${D_.getHours()} in punto: fuochi d’artificio! Fermati e guarda il cielo`)}}
     /* conto alla rovescia di Capodanno */const c=D_.getMonth()==11&&D_.getDate()==31&&s>=3590&&D_.getHours()==23?3600-s:0;if(c!=pirCd){pirCd=c;pirConto(c)}
     const g=inTurno&&run||gpz&&inTurno?Math.floor(oraV()):null;if(g!=null){if(pirHg!=null&&g!=pirHg&&!pirS)pirShow(g+1e4*(sv.giorno|0),24,0);pirHg=g}else pirHg=null}
-  else if(pirS)pirS=null;
+  else if(pirS&&!pirS.an)pirS=null;
+  pirAnno(d);
   if(pirS){const S=pirS;S.t+=d;if((pirAt-=d)<=0){pirAt=9;pirPunti()}while(S.i<S.E.length&&S.E[S.i].t<=S.t){const e=S.E[S.i++];if(!pirA.length||GL_>1&&e.k>.62&&!e.tx)continue;const a=pirA[e.tx?0:Math.min(pirA.length-1,e.p*e.p*pirA.length|0)],q=a[3]/280,x=a[0]+e.x*70,z=a[1]+(e.p-.5)*50,y=a[3]*Math.tan(.33+e.y*.27);/* sopra tetti e gru, dentro lo sguardo di pirCam */if(e.tx)pirScritta(e.tx);pirSpara([x,y,z],e.fan!=null?[x-e.x*70,2,z]:[x+e.x*8,2,z],e.ty,e.a,e.b,e.z*(e.tx?2.5:3.1)*Math.max(.75,q),1.6,e.tx)}if(S.gr&&S.t<S.dur+2)bu=1;if(S.t>S.dur+5)pirS=null}
   pirBu+=(bu-pirBu)*Math.min(1,d*.7);if(pirBu<.004)pirBu=0;
   for(const[k,a]of altri){const f=a.fw;if(!f)continue;if(a.fwN==null)a.fwN=f[0];if(f[0]!==a.fwN){a.fwN=f[0];if(!!f[4]===!!(gpz&&!gpz.den)&&!(gpz&&gpz.den))(f[1]==90?dtVia(f[2],f[3],f[5]):pirParti(f[2],f[3],f[1],f[5],f[6],f[7]))}}
