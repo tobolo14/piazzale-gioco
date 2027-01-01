@@ -14,6 +14,7 @@ addEventListener('fetch',e=>{const q=e.request;if(q.method!='GET'||!q.url.starts
   if(p==''||p=='index.html')return e.respondWith((async()=>{let k=0;const r=await rete(q,async()=>{const c=await copia(QUI);if(c)k=1;return c});daCopia=k?Date.now():0;return r})());
   if(/^(config|ponte|jolt|recast)\.js$|^app\.webmanifest$|^icona\.png$/.test(p))return e.respondWith((async()=>{/* pagina presa dalla copia: anche il resto, così le versioni non si mescolano */if(Date.now()-daCopia<6e4){const c=await copia(u);if(c)return c}return rete(q,()=>copia(u))})());
   if(/^suoni\/[^/]+\.mp3$/.test(p))return e.respondWith((async()=>{let k=0;const r=await rete(q,()=>{k=1;return da('pz-suoni',u)});if(!k&&r.status==200&&await caches.has('pz-suoni')){const c=r.clone();e.waitUntil(caches.open('pz-suoni').then(s=>s.put(u,c)).catch(()=>{}))}return r})());
+  /* modelli delle feste: il numero di versione è nell'indirizzo, quindi la copia va sempre bene */if(/^feste\/\w+\.js$/.test(p))return e.respondWith((async()=>{const s=await caches.open('pz-feste').catch(()=>null),c=s&&await s.match(u);if(c)return c;const r=await fetch(q);if(s&&r.status==200){const k=r.clone();e.waitUntil(s.delete(u,{ignoreSearch:true}).then(()=>s.put(u,k)).catch(()=>{}))}return r})());
   if(p=='voci/indice.json')return e.respondWith(rete(q,()=>da('pz-voci',u)));
   if(/^(voci|radio)\/[^/]+\.mp3$/.test(p))return e.respondWith((async()=>{const c=await da(p[0]=='v'?'pz-voci':'pz-radio',u).catch(()=>null);return c?pezzo(q,c):fetch(q)})())});
 addEventListener('push',e=>{let d={};try{d=e.data.json()}catch(x){}
