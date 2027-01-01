@@ -1072,8 +1072,13 @@ ${FX_FOTO}/* pioggia: ciò che guarda in alto ed è allo scoperto si scurisce e 
  if(uIv.x>0.||k==49){float cp=0.,di_=exp(-di*.05);vec2 pw=vW.xz;float a=mac(pw),b=texture(uN,pw*.37+.2).g;vec2 gm=vec2(0.);
   if(k==49)cp=1.;else if(k!=7&&k!=8&&k!=10&&k!=17&&k!=22&&k!=55&&(k<25||k>34)){float su=k==1?1.:smoothstep(.38,.80,normalize(vN).y),q=uIv.x;
    if(su>0.){if(k==36||k==9&&uPz.z>0.){/* sulle strade la neve la portano via le ruote: due binari puliti per corsia, fango bianco in mezzo, neve vera solo sul ciglio. vU = distanza dal centro e mezza larghezza (pzStriscia, cs) */
-     float hw=vU.y,m=texture(uN,mat2(.6,.8,-.8,.6)*pw*.031).r;if(k==36&&hw>1.){float x=vU.x+(m-.5)*.9,l=hw>2.4?hw*.5:0.,t=abs(abs(abs(x)-l)-.86)+(b-.5)*.22,tr=1.-smoothstep(.20,.58,t),bo=smoothstep(hw-1.15,hw-.15,abs(vU.x)+(a-.5)*1.1);q*=mix(.30+.42*smoothstep(.45,.75,a),1.,bo)*(1.-.94*tr*(1.-bo));}
+     float hw=vU.y,m=texture(uN,mat2(.6,.8,-.8,.6)*pw*.031).r;if(k==36&&hw>1.){float x=vU.x+(m-.5)*.25,l=hw>2.4?min(1.7,hw*.48):0.,t=abs(abs(abs(x)-l)-.95)+(b-.5)*.22,tr=1.-smoothstep(.20,.58,t),bo=smoothstep(hw-1.15,hw-.15,abs(vU.x)+(a-.5)*1.1);q*=mix(.30+.42*smoothstep(.45,.75,a),1.,bo)*(1.-.94*tr*(1.-bo));}
      else q*=.26+.46*smoothstep(.42,.72,a);}
+    if(uIv.w>1.5&&vW.y<.3&&di<34.){/* solchi del porto: la mappa si ripete, da lontano sfuma */vec2 m=vW.xz/vec2(80.,144.);float e=texture(uIm,m).b,f=smoothstep(34.,22.,di);q*=mix(1.,e,f);
+#ifndef LEG
+     gm=vec2(texture(uIm,m+vec2(.0032,0.)).b-e,texture(uIm,m+vec2(0.,.0018)).b-e)*f*exp(-di*.06);
+#endif
+    }
     if(uIv.w>0.){vec2 m=vW.xz-uIt.zw;m=(vec2(m.x*uIt.x-m.y*uIt.y,m.x*uIt.y+m.y*uIt.x)+45.)/vec2(80.,144.);if(m.x>0.&&m.x<1.&&m.y>0.&&m.y<1.){vec4 t=texture(uIm,m);q*=smoothstep(t.g*20.-.55,t.g*20.-.25,vW.y);if(vW.y<.3){
 #ifndef LEG
      if(di<45.)gm=vec2(texture(uIm,m+vec2(.0032,0.)).r-t.r,texture(uIm,m+vec2(0.,.0018)).r-t.r)*exp(-di*.06);
@@ -9567,7 +9572,7 @@ function ufDis(){if(gpz){const c=COSE.find(c=>c.k=='uffi');if(c)MOD.ufP.put(mul(
   if(l<45)MOD.ufP.put(mul(trs(c.x,c.y||0,c.z,0,c.h),trs(1.05,0,-2.85,0,-1.47*(ap?ufU:0))));
   if(!d||l>16)return;if(!ufOk)ufAvanti(1);MOD.uf.put(trs(0,0,0));acDis();if(ufErm()&&!scelta){const s=ufSed(9);seduto(9,trs(s[0],.58,s[1],0,s[2]),0,1,false)}}
 /* il tetto per neve e pioggia: il modulo non fa parte dello scenario fisso */
-function ufTetto(){for(let j=0;j<IVH;j++){const z=IVZ+(j+.5)*IVC;if(z<63.7||z>69.4)continue;for(let i=0;i<IVW;i++){const x=IVX+(i+.5)*IVC;if(x>3.5&&x<8.3)ivA[(j*IVW+i)*2+1]=Math.max(38,ivA[(j*IVW+i)*2+1])}}}
+function ufTetto(){for(let j=0;j<IVH;j++){const z=IVZ+(j+.5)*IVC;if(z<63.7||z>69.4)continue;for(let i=0;i<IVW;i++){const x=IVX+(i+.5)*IVC;if(x>3.5&&x<8.3)ivA[(j*IVW+i)*4+1]=Math.max(38,ivA[(j*IVW+i)*4+1])}}}
 const azUff=()=>{if(!run||cur!=3||!inUff(pe.x,pe.z)||pe.o||pe.pl||pe.co||taz)return null;const a=ufX(pe.x),c=ufZ(pe.z);return a>.05&&c>.75&&Math.hypot(a-.8,c-1.95)<1.45?['Guarda l’acquario',acApri]:null};
 </script>
 <script>
@@ -9817,7 +9822,7 @@ function pkRiceve(a,u){if(!u||typeof u!='object'){a.up=null;if(a.uzn==null)a.uzn
 /* un collega seduto nella stanza */
 function pkAltro(a){if(!a.up||!a.up.d||!pkAp())return 0;const[x,z,y,h,l]=a.up.d;if(l)pkSdraia(a.pg,PKC[0]+x,PKY+y,PKC[1]+z,h,a.tl);else{const u=uzSed(PKC[0]+x,PKC[1]+z);seduto(a.pg,trs(PKC[0]+x,PKY+y+u[0],PKC[1]+z,0,h+u[1]),0,1,a.sal,a.tl)}return 1}
 /* il tetto per neve e pioggia: non fa parte dello scenario fisso */
-function pkTetto(){for(let j=0;j<IVH;j++){const z=IVZ+(j+.5)*IVC;if(Math.abs(z-PKC[1])>1.58)continue;for(let i=0;i<IVW;i++){const x=IVX+(i+.5)*IVC;if(Math.abs(x-PKC[0])<1.63)ivA[(j*IVW+i)*2+1]=Math.max(38,ivA[(j*IVW+i)*2+1])}}}
+function pkTetto(){for(let j=0;j<IVH;j++){const z=IVZ+(j+.5)*IVC;if(Math.abs(z-PKC[1])>1.58)continue;for(let i=0;i<IVW;i++){const x=IVX+(i+.5)*IVC;if(Math.abs(x-PKC[0])<1.63)ivA[(j*IVW+i)*4+1]=Math.max(38,ivA[(j*IVW+i)*4+1])}}}
 </script>
 <script>
 /* ===== GLI OGGETTI DELL'UFFICIO SI MUOVONO (1/1/2027, chiesto dal proprietario: «rendi tutti gli oggetti dell'ufficio interattivi con le giuste animazioni») =====
@@ -12236,7 +12241,7 @@ const mtDi=()=>{const m=mtVa();return m?`Fuori ${Math.round(m.te)} gradi, ${mtNo
 /* ogni fotogramma, dopo ivPasso */
 function mtPasso(d){if((mtTi-=d)<0){mtTi=5;mtAgg();const m=mtVa();if(m){const a=m.di*Math.PI/180;VEND[0]=-Math.sin(a);VEND[1]=Math.cos(a)}else{VEND[0]=.916;VEND[1]=.401}}
   const p=mtPio(),v=mtVa();mtPi+=(p-mtPi)*Math.min(1,d*.5);if(mtPi<.004&&!p)mtPi=0;/* il suolo si bagna in mezzo minuto e asciuga piano */const w=p?Math.min(1,.45+p):0;if(!mtTi_){mtTi_=1;mtPi=p;mtBa=w}mtBa+=(w-mtBa)*Math.min(1,d/(w>mtBa?12:150));if(mtBa<.01&&!w)mtBa=0;
-  if(v){ivU[1]=mtNub();if((mtPi>0||mtBa>0)&&!ivT){ivTetti();ivCarica()}if(ivT)ivU[3]=1}
+  if(v){ivU[1]=mtNub();if((mtPi>0||mtBa>0)&&!ivT){ivTetti();ivCarica()}if(ivT)ivU[3]=gpz?2:1}
   if(mtPi>.02){const su=typeof inBar=='function'&&!gpz&&(inBar(VE[cur].x,VE[cur].z)||inSpo(VE[cur].x,VE[cur].z)),te=!gpz&&coperto(VE[cur].x,VE[cur].z);if(run||gpz)saGiro('pioggia',(.05+.17*mtPi)*(su?.25:te?.6:1),su?.55:.82,'ef','doccia')}
   /* temporale: lampo, poi il tuono dopo qualche secondo */
   mtLa=Math.max(0,mtLa-d*3.2);if(v&&v.co>=95){if((mtLt-=d)<0){mtLt=14+Math.random()*30;mtLa=1;mtR=1.2+Math.random()*4}if(mtR!=null&&(mtR-=d)<0){mtR=null;saUno('tuo',.55+Math.random()*.3,.9)||(rumore(2.6,.10,90),rumore(1.2,.06,160))}}else mtR=null}
@@ -13522,17 +13527,17 @@ function wkDisegna(){if(gpz||!wkVinto(5))return;const v=CAM.e||[0,0,0];if(!MODsp
 const ivOn=()=>!window.IV_NO&&wkAp(),IVP=1800,ivU=[0,0,0,0];
 function ivMeteo(ms){const t=(ms/1000%IVP)/IVP,k=t<2/3?t*1.5:0,q=t<2/3?.56+.44*k:1-.44*(t-2/3)*3,f=k?Math.min(1,k*8,(1-k)*8)*(.55+.45*Math.sin(k*9.4)**2):0;return[q,.55+.40*Math.min(1,f*2),f]}
 /* --- la mappa del piazzale: per ogni cella quanta neve resta (0-255) e quanto è alto il tetto lì sopra --- */
-const IVW=320,IVH=576,IVX=-45,IVZ=-45,IVC=.25,ivA=new Uint8Array(IVW*IVH*2);let ivT=null,ivTet=-1,ivS=[1e9,1e9,-1,-1],ivRt=0;
+const IVW=320,IVH=576,IVX=-45,IVZ=-45,IVC=.25,ivA=new Uint8Array(IVW*IVH*4);let ivT=null,ivTet=-1,ivS=[1e9,1e9,-1,-1],ivRt=0;
 function ivTetti(){const F=prog('layout(location=0)in vec3 aP;out float y;void main(){y=aP.y;gl_Position=vec4((aP.x+45.)/40.-1.,(aP.z+45.)/72.-1.,1.-2.*clamp((aP.y+2.)/62.,0.,1.),1.);}','in float y;out vec4 o;void main(){o=vec4(0.,clamp(y/20.,0.,1.),0.,1.);}'),t=tex(IVW,IVH),f=gl.createFramebuffer(),px=new Uint8Array(IVW*IVH*4);
   gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);const z=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,z);gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT16,IVW,IVH);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,z);
   gl.viewport(0,0,IVW,IVH);gl.disable(gl.BLEND);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.depthFunc(gl.LEQUAL);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(F.p);
   for(const m of[WORLD,pz[5]&&MOD.tetp])if(m){gl.bindVertexArray(m.vao);gl.drawElementsInstanced(gl.TRIANGLES,m.nT||m.n,gl.UNSIGNED_INT,0,1)}gl.bindVertexArray(null);
   gl.readPixels(0,0,IVW,IVH,gl.RGBA,gl.UNSIGNED_BYTE,px);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.deleteFramebuffer(f);gl.deleteRenderbuffer(z);gl.deleteTexture(t);gl.deleteProgram(F.p);
-  const pr=ivTet<0;for(let i=0;i<IVW*IVH;i++){ivA[i*2+1]=px[i*4+1];if(pr)ivA[i*2]=255}ufTetto();pkTetto();ivTet=pz[5]?1:0;ivS=[0,0,IVW-1,IVH-1]}
-function ivCarica(){if(!ivT){ivT=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,ivT);gl.texImage2D(gl.TEXTURE_2D,0,gl.RG8,IVW,IVH,0,gl.RG,gl.UNSIGNED_BYTE,null);for(const[k,v]of[[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_MIN_FILTER,gl.LINEAR]])gl.texParameteri(gl.TEXTURE_2D,k,v)}
-  const[a,b,c,d]=ivS;if(c<a)return;gl.bindTexture(gl.TEXTURE_2D,ivT);gl.pixelStorei(gl.UNPACK_ROW_LENGTH,IVW);gl.pixelStorei(gl.UNPACK_SKIP_PIXELS,a);gl.pixelStorei(gl.UNPACK_SKIP_ROWS,b);gl.texSubImage2D(gl.TEXTURE_2D,0,a,b,c-a+1,d-b+1,gl.RG,gl.UNSIGNED_BYTE,ivA);gl.pixelStorei(gl.UNPACK_ROW_LENGTH,0);gl.pixelStorei(gl.UNPACK_SKIP_PIXELS,0);gl.pixelStorei(gl.UNPACK_SKIP_ROWS,0);ivS=[1e9,1e9,-1,-1]}
+  const pr=ivTet<0;for(let i=0;i<IVW*IVH;i++){ivA[i*4+1]=px[i*4+1];if(pr)ivA[i*4]=ivA[i*4+2]=255}ufTetto();pkTetto();ivTet=pz[5]?1:0;ivS=[0,0,IVW-1,IVH-1]}
+function ivCarica(){if(!ivT){ivT=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,ivT);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,IVW,IVH,0,gl.RGBA,gl.UNSIGNED_BYTE,null);for(const[k,v]of[[gl.TEXTURE_WRAP_S,gl.REPEAT],[gl.TEXTURE_WRAP_T,gl.REPEAT],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_MIN_FILTER,gl.LINEAR]])gl.texParameteri(gl.TEXTURE_2D,k,v)}
+  const[a,b,c,d]=ivS;if(c<a)return;gl.bindTexture(gl.TEXTURE_2D,ivT);gl.pixelStorei(gl.UNPACK_ROW_LENGTH,IVW);gl.pixelStorei(gl.UNPACK_SKIP_PIXELS,a);gl.pixelStorei(gl.UNPACK_SKIP_ROWS,b);gl.texSubImage2D(gl.TEXTURE_2D,0,a,b,c-a+1,d-b+1,gl.RGBA,gl.UNSIGNED_BYTE,ivA);gl.pixelStorei(gl.UNPACK_ROW_LENGTH,0);gl.pixelStorei(gl.UNPACK_SKIP_PIXELS,0);gl.pixelStorei(gl.UNPACK_SKIP_ROWS,0);ivS=[1e9,1e9,-1,-1]}
 /* una cella scende fino a v; torna quanta neve è venuta via (0-1), niente sotto i tetti */
-function ivTogli(x,z,v){const i=Math.floor((x-IVX)/IVC),j=Math.floor((z-IVZ)/IVC);if(i<0||j<0||i>=IVW||j>=IVH)return 0;const k=(j*IVW+i)*2,o=ivA[k];if(o<=v)return 0;ivA[k]=v;if(i<ivS[0])ivS[0]=i;if(j<ivS[1])ivS[1]=j;if(i>ivS[2])ivS[2]=i;if(j>ivS[3])ivS[3]=j;return ivA[k+1]>25?0:(o-v)/255}
+function ivTogli(x,z,v){const i=Math.floor((x-IVX)/IVC),j=Math.floor((z-IVZ)/IVC);if(i<0||j<0||i>=IVW||j>=IVH)return 0;const k=(j*IVW+i)*4,o=ivA[k];if(o<=v)return 0;ivA[k]=v;if(i<ivS[0])ivS[0]=i;if(j<ivS[1])ivS[1]=j;if(i>ivS[2])ivS[2]=i;if(j>ivS[3])ivS[3]=j;return ivA[k+1]>25?0:(o-v)/255}
 /* --- quello che serve a render --- */
 function ivLuci(q){gl.uniform4f(q.uIv,ivU[0],ivU[1],Math.max(ivU[2],mtPi*.55,mtNeb()>.012?1:0),ivU[3]);if(q.uWe)gl.uniform1f(q.uWe,mtBa);if(q.uUf)gl.uniform1f(q.uUf,!gpz&&ufAp()?1:0);if(q.uPk)gl.uniform3fv(q.uPk,pkLuce());if(!q.uIm||!(ivU[0]>0||mtBa>0&&ivT))return;gl.activeTexture(gl.TEXTURE14);gl.bindTexture(gl.TEXTURE_2D,ivT);gl.activeTexture(gl.TEXTURE0);gl.uniform1i(q.uIm,14);ivGira(q)}
 const ivGira=q=>{const g=gpz?PZT_:[0,0,0];gl.uniform4f(q.uIt,Math.cos(g[2]),Math.sin(g[2]),g[0],g[1])};
@@ -13566,15 +13571,33 @@ function ivSpala(o,mio){const s=Math.sin(o.h),c=Math.cos(o.h),p=o.ivO;o.ivO=[o.x
 function ivPalaD(s,c){if(!s.pa||!ivOn())return false;ivModelli();const g=s.pa==2;MOD.ivPa.put(mul(c,trs(0,g?0:.36,1.92,g?0:-.18)));if(g&&s.nc>.06){const k=Math.cbrt(Math.min(1,s.nc/ivMax));MOD.ivCu.put(mul(c,trs(0,0,2.35+k*.25,0,0,0,1.15,k*.95,.75*k)))}return true}
 /* --- impronte: ruote e piedi --- */
 const ivOr=new WeakMap();
-function ivSegna(o,L,v,r){if(o.x==null)return;const p=ivOr.get(o);if(!p){ivOr.set(o,[o.x,o.z]);return}const l=D(o.x,o.z,p[0],p[1]);if(l<.12)return;const s=Math.sin(o.h||0),c=Math.cos(o.h||0),n=l>4?1:Math.ceil(l/.24);for(let i=0;i<n;i++){const x=o.x+(p[0]-o.x)*i/n,z=o.z+(p[1]-o.z)*i/n;for(const[w,q]of L){const X=x+s*q+c*w,Z=z+c*q-s*w;ivTogli(X,Z,v);if(r)ivTogli(X+c*.16,Z-s*.16,v)}}p[0]=o.x;p[1]=o.z;
-  if(r&&ivMu.length)for(let i=ivMu.length;i--;){const m=ivMu[i];if(m.x&&D(m.x,m.z,o.x,o.z)<1.3&&!(o.pa==2)&&(m.v*=1-Math.min(.5,l*.5))<.08)ivMu.splice(i,1)}}
-const IVR=[[-.7,0],[.7,0]],IVRC=[[-1,3],[1,3],[-1,-2.5],[1,-2.5]],IVPI=[[-.09,0],[.09,0]];
+function ivSegna(o,L,v){if(o.x==null)return;const p=ivOr.get(o);if(!p){ivOr.set(o,[o.x,o.z]);return}const l=D(o.x,o.z,p[0],p[1]);if(l<.12)return;const s=Math.sin(o.h||0),c=Math.cos(o.h||0),n=l>4?1:Math.ceil(l/.24);for(let i=0;i<n;i++){const x=o.x+(p[0]-o.x)*i/n,z=o.z+(p[1]-o.z)*i/n;for(const[w,q]of L)ivTogli(x+s*q+c*w,z+c*q-s*w,v)}p[0]=o.x;p[1]=o.z;}
+/* solchi delle ruote (1/1/2027, segnalato dal proprietario): ogni ruota lascia il segno dov'è disegnata, da dov'era a dov'è adesso, anche in curva e in retromarcia.
+   Una voce per asse: [mezza carreggiata, distanza dal centro, mezza larghezza]. Le misure sono quelle del disegno: dMezzo e camion in game.js, PZV in strade.js. */
+const IVRu=[[[.62,.6,.17],[.58,-.95,.15]],[[.95,1.1,.28],[.95,-1.1,.28]],[[.68,.6,.18],[.68,-.72,.18]]],IVRC=[[1.05,3.3,.18],[1.05,-1.9,.18],[1.05,-3.1,.18]],IVRM=[[1.05,2,.18],[1.05,-1.7,.18]],IVRA=[[.74,1.32,.12],[.74,-1.32,.12]],IVRB=[[1.08,3.1,.18],[1.08,-3.1,.18]],
+  ivPv=k=>{const V=PZV[k]||PZV[0];return V.iv||(V.iv=V.z.length?V.z.map(z=>[V.x,z,V.r>.45?.18:.13]):[[0,.5,.05],[0,-.5,.05]])};
+/* una riga premuta nella neve da a a b, coi bordi sfumati: si vede dritta anche se le caselle sono da 25 cm. po = canale del porto, che si ripete ogni 80 x 144 m */
+function ivRiga(ax,az,bx,bz,w,v,po){const X0=po?0:IVX,Z0=po?0:IVZ,m=w+.25,i0=Math.floor((Math.min(ax,bx)-m-X0)/IVC),i1=Math.floor((Math.max(ax,bx)+m-X0)/IVC),j0=Math.floor((Math.min(az,bz)-m-Z0)/IVC),j1=Math.floor((Math.max(az,bz)+m-Z0)/IVC),dx=bx-ax,dz=bz-az,q=dx*dx+dz*dz||1e-9;
+  for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const x=(i+.5)*IVC+X0-ax,z=(j+.5)*IVC+Z0-az,t=clamp((x*dx+z*dz)/q,0,1),l=Math.hypot(x-dx*t,z-dz*t),e=clamp((l-w+.06)/.25,0,1);if(e>=1)continue;let I=i,J=j;if(po){I=(i%IVW+IVW)%IVW;J=(j%IVH+IVH)%IVH}else if(i<0||j<0||i>=IVW||j>=IVH)continue;
+    const k=(J*IVW+I)*4+(po?2:0),n=Math.round(v+(255-v)*e);if(ivA[k]<=n)continue;ivA[k]=n;if(I<ivS[0])ivS[0]=I;if(J<ivS[1])ivS[1]=J;if(I>ivS[2])ivS[2]=I;if(J>ivS[3])ivS[3]=J}}
+function ivSolco(o,x,z,h,L,v,po){if(x==null||h==null)return 0;const p=ivOr.get(o);if(!p||p[3]!==po||D(x,z,p[0],p[1])>4){ivOr.set(o,[x,z,h,po]);return 0}const l=D(x,z,p[0],p[1])+Math.abs(Math.sin(h-p[2]))*2;if(l<.05)return 0;const S=Math.sin(h),C=Math.cos(h),s=Math.sin(p[2]),c=Math.cos(p[2]);
+  for(const[a,f,w]of L)for(const e of a?[-a,a]:[0])ivRiga(p[0]+s*f+c*e,p[1]+c*f-s*e,x+S*f+C*e,z+C*f-S*e,w,v,po);p[0]=x;p[1]=z;p[2]=h;return l}
+function ivRuote(o,L,v){const l=ivSolco(o,o.x,o.z,o.h,L,v,0);if(l&&ivMu.length)for(let i=ivMu.length;i--;){const m=ivMu[i];if(m.x&&D(m.x,m.z,o.x,o.z)<1.3&&!(o.pa==2)&&(m.v*=1-Math.min(.5,l*.5))<.08)ivMu.splice(i,1)}}
+/* nel porto la mappa copre 40 m attorno a chi guida: a passi di 4 m si rimette la neve dove si sta per arrivare */
+let ivCe=null;const ivAl=new Map();
+function ivPorto(){const g=gpz,a=Math.round(g.x/4),b=Math.round(g.z/4),pi=(n,m)=>(n%m+m)%m;if(!ivCe||Math.abs(a-ivCe[0])>9||Math.abs(b-ivCe[1])>17){for(let i=2;i<ivA.length;i+=4)ivA[i]=255;ivS=[0,0,IVW-1,IVH-1];ivCe=[a,b]}
+  while(ivCe[0]!=a){const s=Math.sign(a-ivCe[0]),c=pi(ivCe[0]+(s>0?10:-11),20)*16;ivCe[0]+=s;for(let j=0;j<IVH;j++)for(let i=c;i<c+16;i++)ivA[(j*IVW+i)*4+2]=255;ivS=[Math.min(ivS[0],c),0,Math.max(ivS[2],c+15),IVH-1]}
+  while(ivCe[1]!=b){const s=Math.sign(b-ivCe[1]),c=pi(ivCe[1]+(s>0?18:-19),36)*16;ivCe[1]+=s;for(let j=c;j<c+16;j++)for(let i=0;i<IVW;i++)ivA[(j*IVW+i)*4+2]=255;ivS=[0,Math.min(ivS[1],c),IVW-1,Math.max(ivS[3],c+15)]}
+  const F=(o,x,z,h,L)=>{if(Math.abs(x-g.x)<33&&Math.abs(z-g.z)<64)ivSolco(o,x,z,h,L,70,1);else ivOr.delete(o)};if(!(pt&&pt.pi)&&g.k!=null)F(g,g.x,g.z,g.h,ivPv(g.k));
+  for(const q of pzD&&pzD.tra||[])if(q.t&&q.x!=null)F(q,q.x,q.z,q.h,q.k==2?IVRB:q.k?ivPv(q.c%3==1||q.q&&(q.q.A[0]=='piaz'||q.q.B[0]=='piaz')?2:0):IVRA);for(const q of altri.values())if(q.r&&q.po&&q.po.k!=5)F(q,q.po.x,q.po.z,q.po.h,ivPv(q.po.k));if(szA_)for(const q of szA_)if(q.x!=null&&q.c)F(q,q.x,q.z,q.h_,ivPv(q.pt?4:3))}
+const IVPI=[[-.09,0],[.09,0]];
 /* --- un passo --- */
 let ivTi=0,ivC=0;
 function ivPasso(d){/* durante un giro del verde la neve non c'è: coprirebbe l'erba da tagliare (verde.js) */if(!ivOn()&&!mtNev()||vdIo()||gpz&&vq&&vq.os){ivU[0]=ivU[1]=ivU[2]=ivU[3]=0;return}if((ivTi-=d)<=0){ivTi=1;const m=window.IVM||mtNeve()||ivMeteo(Date.now());for(let i=0;i<3;i++)ivU[i]=m[i];if(ivTet!==(pz[5]?1:0))ivTetti();ivU[3]=1}
-  if(!gpz&&inTurno&&run){const mia=gv||(cur<3?VE[cur]:null);ivSpala(bo,mia===bo);for(const v of[mu,ra,bo,...parco])ivSegna(v,IVR,95,1);for(const k of camion)ivSegna(k,IVRC,80,1);if(cur==3&&!pe.y)ivSegna(pe,IVPI,150);for(const o of op)ivSegna(o,IVPI,150);ivSegna(erm,IVPI,150);for(const a of altri.values())if(!a.m)ivSegna(a,IVPI,150)
+  if(!gpz&&inTurno&&run){const mia=gv||(cur<3?VE[cur]:null);ivSpala(bo,mia===bo);for(const v of[mu,ra,bo,...parco])ivRuote(v,IVRu[v.i]||IVRu[0],80);for(const k of camion){ivRuote(k,k.m=='po'?ivPv(4):k.m=='vd'?ivPv(6):IVRC,70);if(k.rim)ivRuote(k.rim,IVRM,70)}for(const[i,a]of altri)if(a.r&&a.po&&a.po.k!=5){const p=gnP(a.po.x,a.po.z);if(gnIn(p[0],p[1])){let o=ivAl.get(i);if(!o)ivAl.set(i,o={});o.x=p[0];o.z=p[1];o.h=a.po.h-PZT_[2];ivRuote(o,ivPv(a.po.k),70)}}if(cur==3&&!pe.y)ivSegna(pe,IVPI,150);for(const o of op)ivSegna(o,IVPI,150);ivSegna(erm,IVPI,150);for(const a of altri.values())if(!a.m)ivSegna(a,IVPI,150)
     /* la neve nuova ricopre: una passata intera in circa otto minuti di neve fitta */
-    if((ivRt+=d*(mtVa()?Math.max(.35,ivU[2]):ivU[2]))>4){ivRt=0;for(let i=0;i<ivA.length;i+=2)if(ivA[i]<255)ivA[i]=Math.min(255,ivA[i]+3);ivS=[0,0,IVW-1,IVH-1]}}
+    if((ivRt+=d*(mtVa()?Math.max(.35,ivU[2]):ivU[2]))>4){ivRt=0;for(let i=0;i<ivA.length;i+=4)if(ivA[i]<255)ivA[i]=Math.min(255,ivA[i]+3);ivS=[0,0,IVW-1,IVH-1]}}
+  if(gpz){ivU[3]=2;if(pzD&&!gpz.int){ivPorto();if((ivRt+=d*ivU[2])>4){ivRt=0;for(let i=2;i<ivA.length;i+=4)if(ivA[i]<255)ivA[i]=Math.min(255,ivA[i]+3);ivS=[0,0,IVW-1,IVH-1]}}}else{ivU[3]=1;ivCe=null}
   if(ivS[2]>=0)ivCarica();ivElfi(d)}
 /* --- modelli --- */
 function ivModelli(){if(MOD.ivPa)return;const J=(i,n)=>{const v=Math.sin(i*127.1+n*311.7)*43758.5;return v-Math.floor(v)},NE={c:0xffffff,k:K.NEVE},ST=(c,o={})=>({c,k:K.FABRIC,ro:.95,...o}),GL=(c,em)=>({c,k:K.GLOW,em,n:6,m:4}),LUCI=[0xff3a2a,0xffc23a,0x37d05a,0x3f8cff,0xff5fc0];let b=new Build();
@@ -13686,7 +13709,7 @@ function neArma(d,N){pv.giuA=clamp((pv.giuA||0)+(pv.giu?d:-d)*6,0,1);pv.ti=Math.
 function neMoto(b){const o=b.bot||b.a;return o&&o.nv?o.nv:[0,0]}
 function neMisura(o,x,z,d){const v=o.nv||(o.nv=[0,0]);if(o.nx!=null&&D(x,z,o.nx,o.nz)<2){v[0]+=(clamp((x-o.nx)/d,-6,6)-v[0])*.15;v[1]+=(clamp((z-o.nz)/d,-6,6)-v[1])*.15}o.nx=x;o.nz=z}
 /* toglie da terra la neve per una palla; falso se lì attorno non ce n'è (tetti compresi) */
-function neRaccogli(){let k=-1,m=85;for(let j=-3;j<=3;j++)for(let i=-3;i<=3;i++){const a=Math.floor((pe.x-IVX)/IVC)+i,b=Math.floor((pe.z-IVZ)/IVC)+j;if(a<0||b<0||a>=IVW||b>=IVH)continue;const q=(b*IVW+a)*2;if(ivA[q+1]<=25&&ivA[q]>m){m=ivA[q];k=q/2}}if(k<0)return false;const x=IVX+(k%IVW+.5)*IVC,z=IVZ+((k/IVW|0)+.5)*IVC;for(const[a,b]of[[0,0],[IVC,0],[-IVC,0],[0,IVC],[0,-IVC]])ivTogli(x+a,z+b,m-(a||b?35:75));return true}
+function neRaccogli(){let k=-1,m=85;for(let j=-3;j<=3;j++)for(let i=-3;i<=3;i++){const a=Math.floor((pe.x-IVX)/IVC)+i,b=Math.floor((pe.z-IVZ)/IVC)+j;if(a<0||b<0||a>=IVW||b>=IVH)continue;const q=(b*IVW+a)*4;if(ivA[q+1]<=25&&ivA[q]>m){m=ivA[q];k=q/4}}if(k<0)return false;const x=IVX+(k%IVW+.5)*IVC,z=IVZ+((k/IVW|0)+.5)*IVC;for(const[a,b]of[[0,0],[IVC,0],[-IVC,0],[0,IVC],[0,-IVC]])ivTogli(x+a,z+b,m-(a||b?35:75));return true}
 /* --- le palle in volo --- */
 function nePasso(d,N){const io=pvPg();for(const q of N)neMisura(q.bot||q.a,q.x,q.z,d);
   for(let i=nePa.length;i--;){const p=nePa[i];p.t+=d;let via=p.t>3;for(let j=0;j<3&&!via;j++){const u=d/3;p.vy-=NEG*u;p.x+=p.vx*u;p.y+=p.vy*u;p.z+=p.vz*u;
@@ -14075,7 +14098,7 @@ function pirPasso(d){pirCarica();if(!(d>0))return;for(let i=pirB.length;i--;){co
   dtPasso(d);pirUI()}
 /* --- lo sguardo al cielo: chi sta fermo durante lo spettacolo (o ha appena lanciato) vede la visuale alzarsi da sola, verso la parte più libera; appena tocca un comando torna normale --- */
 let pirY=0,pirGu=0,pirAz=null,pirFe=0;
-/* quanto è alto il tetto in un punto del piazzale (dalla mappa della neve) */const pirTet=(x,z)=>{const i=Math.floor((x-IVX)/IVC),j=Math.floor((z-IVZ)/IVC);return i<0||j<0||i>=IVW||j>=IVH?0:ivA[(j*IVW+i)*2+1]/255*20};
+/* quanto è alto il tetto in un punto del piazzale (dalla mappa della neve) */const pirTet=(x,z)=>{const i=Math.floor((x-IVX)/IVC),j=Math.floor((z-IVZ)/IVC);return i<0||j<0||i>=IVW||j>=IVH?0:ivA[(j*IVW+i)*4+1]/255*20};
 function pirLibero(o,a0){const pz_=gpz&&!gpz.den;let b=null,bp=9;for(let i=0;i<24;i++){const a=a0+i*Math.PI/12,s=Math.sin(a),c=Math.cos(a);let m=0;if(pz_){for(let l=4;l<70;l+=3)if(pzB(o.x+s*l,o.z+c*l)&4)m=Math.max(m,Math.atan2(9,l))}else if(!gpz)for(let l=1;l<75;l+=1.5)m=Math.max(m,Math.atan2(pirTet(o.x+s*l,o.z+c*l)-1.8,l));const q=Math.max(0,m-.10)*3+Math.abs(Math.atan2(Math.sin(a-a0),Math.cos(a-a0)))*.10;if(q<bp){bp=q;b=a}}return b}
 function pirCam(d){const o=gpz?pt&&pt.pi?pt.pi:gpz:run&&cur<4?VE[cur]:null,S=pirS&&pirS.t<pirS.dur+2,mo=!o||Math.abs(jx)>.12||Math.abs(jy)>.12||Math.abs(o.v||0)>.4||(o.vv||0)>1.5||KY.KeyW||KY.KeyA||KY.KeyS||KY.KeyD||KY.ArrowUp||KY.ArrowDown||KY.ArrowLeft||KY.ArrowRight||gpz&&gpz.fr||H.su||H.giu||fio.on;
   if(pirMira(d)||pirSegui(d,o,mo))return;pirFe=mo?0:pirFe+d;
