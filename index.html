@@ -9,10 +9,9 @@
 <meta name="apple-mobile-web-app-title" content="Piazzale">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="apple-touch-icon" href="icona.png"><link rel="icon" href="icona.png"><link rel="manifest" href="app.webmanifest">
-<style>@media(display-mode:standalone){html{height:100vh}#gl{height:calc(100% + var(--gap,0px))}}</style>
-<script>/* iPhone, gioco aperto dall'icona: la pagina resta più corta dello schermo, quanto la barra in alto, e in fondo resta una fascia vuota. Il disegno arriva fino in fondo lo stesso */
-if(navigator.standalone===true){const d=Object.getOwnPropertyDescriptor(window,'innerHeight'),v=()=>d.get.call(window),g=()=>{const q=innerWidth<v()?screen.height-v():0;return q>0&&q<130?q:0};
-Object.defineProperty(window,'innerHeight',{configurable:true,get:()=>v()+g()});const m=()=>document.documentElement.style.setProperty('--gap',g()+'px');m();for(const e of['resize','orientationchange','pageshow'])addEventListener(e,()=>{m();setTimeout(m,400)})}</script>
+<style>/* iPhone, gioco aperto dall'icona: la pagina parte più corta dello schermo, quanto la barra in alto, e sotto il bordo il sistema taglia tutto. Con la pagina alta 100vh (non 100%) iOS la allunga da sé entro un secondo e manda un resize. Serve !important: page.html viene dopo e dice 100% */
+@media(display-mode:standalone),(display-mode:fullscreen){html,body{height:100vh!important}}html.ico,html.ico body{height:100vh!important}</style>
+<script>if(navigator.standalone===true)document.documentElement.classList.add('ico')</script>
 <script>/* modalità prova (src/collaudo.js): si legge e si scrive una copia, mai i progressi veri */
 try{const L=localStorage,P=Storage.prototype,g=P.getItem,s=P.setItem,r=P.removeItem,k=x=>/^piazzale/.test(x)?'pvA:'+x:String(x);if(g.call(L,'piazzale-prova')){window.COLLAUDO={esci(){for(const x of Object.keys(L))if(x.startsWith('pvA:'))r.call(L,x);r.call(L,'piazzale-prova')}};
 P.getItem=function(x){return g.call(this,k(x))};P.setItem=function(x,v){s.call(this,k(x),v)};P.removeItem=function(x){r.call(this,k(x))}}else for(const x of Object.keys(L))if(x.startsWith('pvA:'))r.call(L,x)}catch(e){}</script>
@@ -7773,9 +7772,9 @@ function rqFuori(){run=false;inTurno=0;finestra('<h2>Accesso bloccato</h2><p>Tob
 if(rqSi())setInterval(async()=>{if(document.hidden||!sv.nome||!sv.cod||!codDb||ammIo()||performance.now()-rqLb<(sv.bl?1e4:45e3))return;rqLb=performance.now();const c=sv.cod;let r;try{r=await rqChi('libero',sv.nome,c,{k:codH(c)})}catch(e){return}if(!r||r.err||c!==sv.cod)return;
   if(r.no===1&&!sv.bl){salvaVivo();sv.bl=1;salva();location.reload()}else if(r.no===0&&sv.bl){sv.bl=0;salva();titolo()}},2000);
 /* entrando in gioco Tobolo legge chi è uscito per ultimo (29/12): la persona, non il personaggio. Vale l'ultimo salvataggio di ognuno, nel piazzale o nel porto */
-/* nickname e ora vera (30/12, chiesto dal proprietario); se Tobolo ha segnato chi è la persona, la si legge tra parentesi */
-const rqOra=t=>{const a=new Date(t),o=new Date(),g=Math.round((new Date(o.getFullYear(),o.getMonth(),o.getDate())-new Date(a.getFullYear(),a.getMonth(),a.getDate()))/864e5);return`${g<=0?'oggi':g==1?'ieri':`il ${a.getDate()}/${a.getMonth()+1}`} alle ${a.getHours()}:${String(a.getMinutes()).padStart(2,'0')}`},rqNick=q=>nomeOk(q.n)+(rqChv(q)?` (${rqChv(q)})`:'');
-/* l'ultimo lo vedono tutti (30/12): ai colleghi arriva solo il nome utente, a Tobolo anche chi c'è dietro perché lo ha scritto lui */
+/* nome utente e ora vera (30/12); dall'1/1/2027 solo il nome utente, per tutti: niente personaggio né persona (chiesto dal proprietario). Chi c'è dietro resta in «Chi gioca» */
+const rqOra=t=>{const a=new Date(t),o=new Date(),g=Math.round((new Date(o.getFullYear(),o.getMonth(),o.getDate())-new Date(a.getFullYear(),a.getMonth(),a.getDate()))/864e5);return`${g<=0?'oggi':g==1?'ieri':`il ${a.getDate()}/${a.getMonth()+1}`} alle ${a.getHours()}:${String(a.getMinutes()).padStart(2,'0')}`},rqNick=q=>nomeOk(q.n);
+/* l'ultimo lo vedono tutti (30/12): arriva solo il nome utente */
 let rqUl=[];const rqUltimo=()=>{const G=rqUl.filter(q=>nomeN(q.n)!=nomeN(sv.nome)),D=G.filter(rqVivo),u=G.filter(q=>!rqVivo(q)).sort((a,b)=>a.s-b.s)[0];
   return[D.length?`In gioco adesso: ${D.map(rqNick).join(', ')}`:'',u?`${D.length?'l’ultimo':'L’ultimo'} a giocare è stato ${rqNick(u)}, ${rqOra(Date.now()-u.s*1000)}`:''].filter(Boolean).join('; ')};
 /* anche fisso nel menu iniziale, riletto ogni minuto */
@@ -8530,7 +8529,7 @@ function sincronizza(t,d){sincT=performance.now();prossimita(d);garaHud(d);pvHud
     if(V){a.x=V.x;a.z=V.z;a.h=V.h}else{const x=clamp(lim(s.f[0],-45,31),-45,31),z=lim(s.f[1],-44,86),q=D(a.x,a.z,x,z)>7?1:k;a.x+=(x-a.x)*q;a.z+=(z-a.z)*q;const h=lim(s.f[2],-1e4,1e4);a.h+=Math.atan2(Math.sin(h-a.h),Math.cos(h-a.h))*k;a.sp+=D(a.x,a.z,ox,oz)}
     const j=Array.isArray(s.j)?s.j:null;a.sal=!!j&&j[0]==1;if(j&&j[2]!==a.jn){a.jn=j[2];const k=lim(j[0],1,11)|0;if(k==3&&D(a.x,a.z,VE[cur].x,VE[cur].z)<30)strillo(a.pg);bolla(a,testoG(k,lim(j[1],0,40)),stileG(k),2.6,a.v==3?2.25:a.v==1?4.5:2.9)}
     a.mq=leggiLq(s.mq);a.rz=leggiRz(s.rz);a.aq=aqLeggi(s.aq);a.gh=ghLeggi(s.gh);a.ai=aiLeggi(s.ai);a.lt=ltLeggi(s.lt);a.ft=foLeggi(s.ft);a.ry=leggiRy(s.ry);a.rq=leggiRq(s.rq);a.oc=s.oc===1;a.trn=s.trn===1||s.trn===2?s.trn:s.trn===0?0:null;a.cb=s.cb|0;a.y=leggiPv(s.y);a.fs=fsLeggi(s.fs);a.uc=ucLeggi(s.uc);leggiFurto(a,s.ru);leggiTu(a,s.tu);fgLeggi(a,s.fg);leggiFi(a,s.fi);a.kc=clLeggi(s.kc);pirLeggi(a,s.fw);folLeggi(a,s.fq);pkRiceve(a,s.up);a.nd=leggiNd(s.nd);a.fm=s.fm===1;a.tl=s.tl===1;apLeggi(a,s.ap);a.cp=s.cp&1;a.nt=s.cp&2?1:0;a.q=leggiGara(s.q);if(a.q&&a.q[1]==2){a.x=a.q[2];a.z=a.q[3]}else a.gm=null;leggiExtra(a,s);riceviCose(p.peer,a.k_);leggi(a,s.c);ascolta(a,p.presence.a,d);if(!a.r)a.det=a.te=0;else if(!a.det&&(a.te=(a.te||0)+d)>1.2){a.det=1;say(PGN[pg]+(a.cr?', «'+TITOLI[a.cr[1]][0]+'»,':'')+' è entrato nel piazzale',5);cercaC=10;suono('soldi')}}
-  for(const k of altri.keys())if(!vivi.has(k)){if(altri.get(k).vg)altri.get(k).vg.disconnect();if(!ospite)lascia(k);COSE.forEach(c=>{if(c.di===k){c.di=0;c.N=null}});delete visti[k];if(altri.get(k).det)say(PGN[altri.get(k).pg||0]+' è uscito',4);altri.delete(k)}
+  for(const k of altri.keys())if(!vivi.has(k)){if(altri.get(k).vg)altri.get(k).vg.disconnect();if(!ospite)lascia(k);COSE.forEach(c=>{if(c.di===k){c.di=0;c.N=null}});delete visti[k];if(altri.get(k).det)say((altri.get(k).nm||PGN[altri.get(k).pg||0])+' è uscito',4);altri.delete(k)}
   /* mezzi degli altri: posizione, chi c'è sopra, carico */
   for(const q of IDM){const w=tav[q],v=mezzo(q);if(!v)continue;if(!w||w.mio){if(v.net){v.net=v.occR=0;v.lr=null;if(v!==mulo.p&&!(v===ra&&verde.o))delete v.pg}continue}
     if(w.d&&!vivi.has(w.by))w.d=0;applicaM(v,w.p,1-Math.exp(-d*9));v.net=1;v.occR=w.d;if(w.d)v.pg=w.pg;else delete v.pg;const lt=w.p[8]|0;v.lr=lt<0||!w.d?null:v.i==0&&CARICHI[lt]&&CARICHI[lt][w.p[9]|0]?{t:lt,q:w.p[9]|0,rel:0}:v.i==1&&CAS[lt]?{c:CAS[lt],s:3}:null;if(v.i==2&&w.d)v.br=(v.br||0)+d*8}
